@@ -7,8 +7,11 @@ import { CATALOG_PAGE_SIZE, countCatalogLabor, parseCatalogPage, searchCatalogLa
 import { createCatalogLaborAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { LaborImportForm } from "@/components/LaborImportForm";
+import { CatalogSourceImport } from "@/components/CatalogSourceImport";
 import { CatalogSearchBox } from "@/components/CatalogSearchBox";
 import { CatalogPager } from "@/components/CatalogPager";
+import { orgQbCustomerListIsOn, orgQbwcIsOn } from "@/lib/ocr-samples";
+import { catalogSyncStatus } from "@/lib/qb-items";
 
 export const maxDuration = 120;
 
@@ -39,6 +42,9 @@ export default async function LaborPage({
   const from = matched === 0 ? 0 : (page - 1) * CATALOG_PAGE_SIZE + 1;
   const to = (page - 1) * CATALOG_PAGE_SIZE + shown.length;
   const isAdmin = session.role === ROLES.ADMIN;
+  const syncEnabled =
+    isAdmin && ((await orgQbwcIsOn(session.organizationId)) || (await orgQbCustomerListIsOn(session.organizationId)));
+  const sync = isAdmin ? await catalogSyncStatus(session.organizationId) : null;
 
   return (
     <div className="grid gap-8 lg:grid-cols-5">
@@ -99,20 +105,25 @@ export default async function LaborPage({
       <div className="lg:col-span-2 space-y-8">
         {isAdmin ? (
           <>
-            <section>
-              <h2 className="font-display text-xl">Import labor items</h2>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
-                <li>In QuickBooks, export Products and Services (or the Item list).</li>
-                <li>Save as CSV. Service and labor items are imported; inventory parts are skipped.</li>
-                <li>Matching names update; new names are added.</li>
-              </ol>
-              <p className="mt-2 text-sm">
-                <a href="/labor-template.csv" className="text-emerald-800 hover:underline">
-                  Download a sample CSV
-                </a>
-              </p>
-              <LaborImportForm />
-            </section>
+            <CatalogSourceImport
+              kind="labor"
+              syncEnabled={syncEnabled}
+              syncReady={Boolean(sync?.ready)}
+              syncPending={Boolean(sync?.itemsSyncRequested)}
+              syncedAtLabel={sync?.itemsSyncedAt ? sync.itemsSyncedAt.toLocaleString() : null}
+              lastError={sync?.lastError ?? null}
+              qbCounts={sync?.counts ?? { parts: 0, labor: 0, equipment: 0 }}
+              csvTemplateHref="/labor-template.csv"
+              csvTitle="Import CSV"
+              csvHelp={
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
+                  <li>In QuickBooks, export Products and Services (or the Item list).</li>
+                  <li>Save as CSV. Service and labor items are imported; inventory parts are skipped.</li>
+                  <li>Matching names update; new names are added.</li>
+                </ol>
+              }
+              csvForm={<LaborImportForm />}
+            />
             <section>
               <h2 className="font-display text-xl">Add one labor item</h2>
               <ActionForm action={createCatalogLaborAction} className="mt-3 space-y-3 rounded-xl border border-stone-200 bg-white p-4">

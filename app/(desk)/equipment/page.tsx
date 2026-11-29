@@ -7,8 +7,11 @@ import { CATALOG_PAGE_SIZE, countCatalogEquipment, parseCatalogPage, searchCatal
 import { createCatalogEquipmentAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { EquipmentImportForm } from "@/components/EquipmentImportForm";
+import { CatalogSourceImport } from "@/components/CatalogSourceImport";
 import { CatalogSearchBox } from "@/components/CatalogSearchBox";
 import { CatalogPager } from "@/components/CatalogPager";
+import { orgQbCustomerListIsOn, orgQbwcIsOn } from "@/lib/ocr-samples";
+import { catalogSyncStatus } from "@/lib/qb-items";
 
 export const maxDuration = 120;
 
@@ -39,6 +42,9 @@ export default async function EquipmentPage({
   const from = matched === 0 ? 0 : (page - 1) * CATALOG_PAGE_SIZE + 1;
   const to = (page - 1) * CATALOG_PAGE_SIZE + shown.length;
   const canEdit = canManageParts(session.role);
+  const syncEnabled =
+    canEdit && ((await orgQbwcIsOn(session.organizationId)) || (await orgQbCustomerListIsOn(session.organizationId)));
+  const sync = canEdit ? await catalogSyncStatus(session.organizationId) : null;
 
   return (
     <div className="grid gap-8 lg:grid-cols-5">
@@ -99,19 +105,24 @@ export default async function EquipmentPage({
       <div className="lg:col-span-2 space-y-8">
         {canEdit ? (
           <>
-            <section>
-              <h2 className="font-display text-xl">Import equipment</h2>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
-                <li>Export equipment, rentals, or other-charge items from QuickBooks, or use the sample CSV.</li>
-                <li>Save as CSV. Matching names update; new names are added.</li>
-              </ol>
-              <p className="mt-2 text-sm">
-                <a href="/equipment-template.csv" className="text-emerald-800 hover:underline">
-                  Download a sample CSV
-                </a>
-              </p>
-              <EquipmentImportForm />
-            </section>
+            <CatalogSourceImport
+              kind="equipment"
+              syncEnabled={syncEnabled}
+              syncReady={Boolean(sync?.ready)}
+              syncPending={Boolean(sync?.itemsSyncRequested)}
+              syncedAtLabel={sync?.itemsSyncedAt ? sync.itemsSyncedAt.toLocaleString() : null}
+              lastError={sync?.lastError ?? null}
+              qbCounts={sync?.counts ?? { parts: 0, labor: 0, equipment: 0 }}
+              csvTemplateHref="/equipment-template.csv"
+              csvTitle="Import CSV"
+              csvHelp={
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
+                  <li>Export equipment, rentals, or other-charge items from QuickBooks, or use the sample CSV.</li>
+                  <li>Save as CSV. Matching names update; new names are added.</li>
+                </ol>
+              }
+              csvForm={<EquipmentImportForm />}
+            />
             <section>
               <h2 className="font-display text-xl">Add one equipment item</h2>
               <ActionForm action={createCatalogEquipmentAction} className="mt-3 space-y-3 rounded-xl border border-stone-200 bg-white p-4">
