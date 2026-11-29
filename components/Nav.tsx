@@ -85,6 +85,7 @@ export function Nav({
     children: [
       { href: "/technicians", label: t(locale, "nav.technicians") },
       { href: "/managers", label: t(locale, "nav.managers") },
+      { href: "/roles", label: t(locale, "nav.roles") },
     ],
   };
   const deskSettings = { href: "/settings", label: t(locale, "nav.dispatchView") };

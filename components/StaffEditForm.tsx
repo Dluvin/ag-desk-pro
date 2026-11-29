@@ -3,7 +3,8 @@ import { StoreSelect } from "@/components/StoreSelect";
 import { VehicleSelect } from "@/components/VehicleSelect";
 import { updateStaffAction } from "@/lib/actions";
 import { ROLES } from "@/lib/roles";
-import { roleLabel } from "@/lib/scope";
+import type { StaffRoleOption } from "@/lib/org-roles";
+import { assignmentValueForUser } from "@/lib/org-roles";
 
 export function StaffEditForm({
   person,
@@ -19,20 +20,22 @@ export function StaffEditForm({
     email: string;
     phone: string | null;
     role: string;
+    orgRoleId?: string | null;
     storeId: string | null;
     revealVehicleNumber: string | null;
   };
   stores: { id: string; name: string }[];
   next: "/staff" | "/technicians" | "/managers";
-  roleOptions: string[];
+  roleOptions: StaffRoleOption[];
   vehicles?: { number: string; name: string }[];
   showGps?: boolean;
 }) {
   const showVehicle =
     person.role === ROLES.TECHNICIAN ||
     person.role === ROLES.TECH_LEAD ||
-    roleOptions.includes(ROLES.TECHNICIAN) ||
-    roleOptions.includes(ROLES.TECH_LEAD);
+    roleOptions.some(
+      (option) => option.baseRole === ROLES.TECHNICIAN || option.baseRole === ROLES.TECH_LEAD,
+    );
 
   return (
     <ActionForm action={updateStaffAction} className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -61,12 +64,12 @@ export function StaffEditForm({
         Role
         <select
           name="role"
-          defaultValue={person.role}
+          defaultValue={assignmentValueForUser(person)}
           className="mt-1 w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
         >
-          {roleOptions.map((role) => (
-            <option key={role} value={role}>
-              {roleLabel(role)}
+          {roleOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
