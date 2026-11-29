@@ -46,14 +46,35 @@ const HEADER_ALIASES: Record<string, keyof Mapped> = {
   role: "role",
   title: "role",
   position: "role",
+  "job title": "role",
 };
 
 export function parseStaffRole(value: string | undefined) {
-  const v = (value ?? "").trim().toLowerCase();
-  if (!v || v === "technician" || v === "tech" || v === "techs" || v === "service tech") {
+  const v = (value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (
+    !v ||
+    v === "technician" ||
+    v === "tech" ||
+    v === "techs" ||
+    v === "service tech" ||
+    v === "well driller operator" ||
+    v === "well operator" ||
+    v === "well service" ||
+    v === "well tech"
+  ) {
     return ROLES.TECHNICIAN;
   }
-  if (v === "manager" || v === "mgr" || v === "office manager") return ROLES.MANAGER;
+  if (
+    v === "manager" ||
+    v === "mgr" ||
+    v === "office manager" ||
+    v === "parts manager" ||
+    v === "service manager" ||
+    v === "well driller operations manager" ||
+    v === "operations manager"
+  ) {
+    return ROLES.MANAGER;
+  }
   if (
     v === "salesperson" ||
     v === "sales person" ||
