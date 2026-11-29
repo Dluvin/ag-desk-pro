@@ -4,6 +4,17 @@
   "driveAccount": "googledrive_ramate-fuze",
   "sources": [
     {
+      "store": "Tennessee",
+      "kind": "sheets",
+      "organizationMatch": "midsouth|mid[- ]?south|tennessee",
+      "spreadsheetId": "1HWfIjPqARGR8UqUEtKlO5YZ_9_QyE6vjcSU4P4Fd3rM",
+      "sheetTitle": "Irrigation Sheet",
+      "gid": 0,
+      "importScript": "import-midsouth-wo.cjs",
+      "csvName": "midsouth-wo-live.csv",
+      "notes": "AMERICAN IRRIGATION TENNESSEE SERVICE CALL LIST → Irrigation Sheet (gid=0). Targets Midsouth American Irrigation dealership."
+    },
+    {
       "store": "Moultrie",
       "kind": "sheets",
       "spreadsheetId": "13sRZ7f-gtRT540pq7KsSl14h1LXs6sVNSuTZf30OuQE",
