@@ -643,6 +643,9 @@ model QbwcConfig {
   customersSyncedAt      DateTime?
   customersIteratorId    String?
   customersSyncRequested Boolean  @default(false)
+  itemsSyncedAt          DateTime?
+  itemsIteratorId        String?
+  itemsSyncRequested     Boolean  @default(false)
   updatedAt      DateTime     @updatedAt
 }
 

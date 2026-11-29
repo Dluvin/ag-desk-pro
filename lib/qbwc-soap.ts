@@ -7,6 +7,13 @@ import {
   parseCustomerQuery,
   saveQbCustomerPage,
 } from "./qb-customers";
+import {
+  CATALOG_ITEMS_JOB,
+  ensureQbItemSchema,
+  itemCatalogQueryXml,
+  parseItemCatalogQuery,
+  saveQbCatalogPage,
+} from "./qb-items";
 import { createQbwcSession, ensureQbEstimateJobMeta, getQbwcSession, verifyQbwcLogin } from "./qbwc";
 import { estimateAddXml, isItemQueryResponse, parseEstimateAddResponse, parseItemQueryResponse, saveQbJobMeta } from "./qbwc-xml";
 
@@ -84,6 +91,19 @@ async function nextRequestXml(sessionId: string, organizationId: string, major: 
         data: { jobId: CUSTOMERS_JOB },
       });
       return customerQueryXml(config.customersIteratorId ?? "", major, minor);
+    }
+  }
+
+  // Parts / labor / equipment catalog sync (Web Connector → live item list).
+  if (qbOn || customersOn) {
+    await ensureQbItemSchema();
+    const config = await prisma.qbwcConfig.findFirst({ where: { organizationId } });
+    if (config && (config.itemsSyncRequested || config.itemsIteratorId)) {
+      await prisma.qbwcSession.update({
+        where: { id: sessionId },
+        data: { jobId: CATALOG_ITEMS_JOB },
+      });
+      return itemCatalogQueryXml(config.itemsIteratorId ?? "", major, minor);
     }
   }
 
@@ -323,7 +343,80 @@ export async function handleQbwcSoap(xml: string, soapAction: string) {
       const remainingAfterCustomers = (await orgQbwcIsOn(session.organizationId))
         ? await queuedCount(session.organizationId)
         : 0;
+      // Prefer finishing a queued catalog sync before estimates.
+      await ensureQbItemSchema();
+      const afterCustomers = await prisma.qbwcConfig.findFirst({
+        where: { organizationId: session.organizationId },
+        select: { itemsSyncRequested: true, itemsIteratorId: true },
+      });
+      if (afterCustomers?.itemsSyncRequested || afterCustomers?.itemsIteratorId) {
+        return intResult("receiveResponseXML", 50);
+      }
       return intResult("receiveResponseXML", remainingAfterCustomers > 0 ? 50 : 100);
+    }
+    if (jobId === CATALOG_ITEMS_JOB) {
+      await ensureQbItemSchema();
+      if (isFailedHresult(hresult)) {
+        const error = message || hresult;
+        await prisma.$transaction([
+          prisma.qbwcSession.update({ where: { id: ticket }, data: { jobId: null, lastError: error } }),
+          prisma.qbwcConfig.update({
+            where: { organizationId: session.organizationId },
+            data: {
+              lastError: error,
+              itemsSyncRequested: false,
+              itemsIteratorId: null,
+            },
+          }),
+        ]);
+        return intResult("receiveResponseXML", -1);
+      }
+      const parsed = parseItemCatalogQuery(response);
+      if (parsed.code !== "0" && parsed.code !== "1") {
+        const error = parsed.message || `ItemQuery status ${parsed.code || "unknown"}`;
+        await prisma.$transaction([
+          prisma.qbwcSession.update({ where: { id: ticket }, data: { jobId: null, lastError: error } }),
+          prisma.qbwcConfig.update({
+            where: { organizationId: session.organizationId },
+            data: {
+              lastError: error,
+              itemsSyncRequested: false,
+              itemsIteratorId: null,
+            },
+          }),
+        ]);
+        return intResult("receiveResponseXML", -1);
+      }
+      await saveQbCatalogPage(session.organizationId, parsed.rows);
+      if (parsed.remaining > 0 && parsed.iteratorId) {
+        await prisma.qbwcConfig.update({
+          where: { organizationId: session.organizationId },
+          data: {
+            itemsIteratorId: parsed.iteratorId,
+            itemsSyncRequested: true,
+            lastError: null,
+            lastSyncAt: new Date(),
+          },
+        });
+        return intResult("receiveResponseXML", 50);
+      }
+      await prisma.$transaction([
+        prisma.qbwcSession.update({ where: { id: ticket }, data: { jobId: null, lastError: null } }),
+        prisma.qbwcConfig.update({
+          where: { organizationId: session.organizationId },
+          data: {
+            itemsIteratorId: null,
+            itemsSyncRequested: false,
+            itemsSyncedAt: new Date(),
+            lastSyncAt: new Date(),
+            lastError: null,
+          },
+        }),
+      ]);
+      const remainingAfterItems = (await orgQbwcIsOn(session.organizationId))
+        ? await queuedCount(session.organizationId)
+        : 0;
+      return intResult("receiveResponseXML", remainingAfterItems > 0 ? 50 : 100);
     }
     if (jobId) {
       if (isFailedHresult(hresult)) {
@@ -394,7 +487,7 @@ export async function handleQbwcSoap(xml: string, soapAction: string) {
     const session = await getQbwcSession(ticket);
     if (session) {
       await prisma.qbwcSession.update({ where: { id: ticket }, data: { lastError: error || "Connection error" } });
-      if (session.jobId && session.jobId !== CUSTOMERS_JOB) {
+      if (session.jobId && session.jobId !== CUSTOMERS_JOB && session.jobId !== CATALOG_ITEMS_JOB) {
         await prisma.qbEstimateJob.update({
           where: { id: session.jobId },
           data: { status: "ERROR", error: error || "Connection error" },
@@ -406,6 +499,9 @@ export async function handleQbwcSoap(xml: string, soapAction: string) {
           lastError: error || "Connection error",
           ...(session.jobId === CUSTOMERS_JOB
             ? { customersSyncRequested: false, customersIteratorId: null }
+            : {}),
+          ...(session.jobId === CATALOG_ITEMS_JOB
+            ? { itemsSyncRequested: false, itemsIteratorId: null }
             : {}),
         },
       });

@@ -7,8 +7,10 @@ import { canAssignTickets, isAdmin, PRINTABLE_STATUSES } from "./roles";
 import { ticketWhere } from "./scope";
 import { orgQbCustomerListIsOn, orgQbwcIsOn } from "./ocr-samples";
 import { ensureQbCustomerSchema, requestQbCustomerSync } from "./qb-customers";
+import { ensureQbItemSchema, requestQbCatalogSync } from "./qb-items";
 import { ensureQbEstimateJobMeta, ensureQbwcConfig, qbwcIsReady, setQbwcPassword } from "./qbwc";
 import { clearQbJobMeta } from "./qbwc-xml";
+import { canManageParts } from "./roles";
 
 async function qbConnectorAllowed(organizationId: string) {
   return (await orgQbwcIsOn(organizationId)) || (await orgQbCustomerListIsOn(organizationId));
@@ -45,6 +47,31 @@ export async function requestQbCustomerSyncAction() {
   revalidatePath("/inspections");
   return {
     success: "Customer sync queued. Run Update Selected on AGDESKPRO in QuickBooks Web Connector.",
+  };
+}
+
+export async function requestQbCatalogSyncAction() {
+  const session = await getSession();
+  if (!session) return { error: "Sign in to continue." };
+  if (!canManageParts(session.role) && !isAdmin(session.role)) {
+    return { error: "Only managers and admins can sync the QuickBooks item list." };
+  }
+  if (!(await qbConnectorAllowed(session.organizationId))) {
+    return { error: "QuickBooks Desktop is not on this plan. Ask platform to turn it on for this company." };
+  }
+  await ensureQbwcConfig(session.organizationId);
+  if (!(await qbwcIsReady(session.organizationId))) {
+    return { error: "Set a Web Connector password under Connectors first, then add the .qwc file in QuickBooks." };
+  }
+  await ensureQbItemSchema();
+  await requestQbCatalogSync(session.organizationId);
+  revalidatePath("/reveal");
+  revalidatePath("/parts");
+  revalidatePath("/labor");
+  revalidatePath("/equipment");
+  return {
+    success:
+      "Parts, labor, and equipment sync queued. Run Update Selected on AGDESKPRO in QuickBooks Web Connector.",
   };
 }
 
