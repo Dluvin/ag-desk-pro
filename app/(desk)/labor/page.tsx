@@ -7,7 +7,7 @@ import { CATALOG_PAGE_SIZE, countCatalogLabor, parseCatalogPage, searchCatalogLa
 import { createCatalogLaborAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { LaborImportForm } from "@/components/LaborImportForm";
-import { CatalogSourceImport } from "@/components/CatalogSourceImport";
+import { CatalogQbSyncPanel } from "@/components/CatalogQbSyncPanel";
 import { CatalogSearchBox } from "@/components/CatalogSearchBox";
 import { CatalogPager } from "@/components/CatalogPager";
 import { orgQbCustomerListIsOn, orgQbwcIsOn } from "@/lib/ocr-samples";
@@ -105,7 +105,7 @@ export default async function LaborPage({
       <div className="lg:col-span-2 space-y-8">
         {isAdmin ? (
           <>
-            <CatalogSourceImport
+            <CatalogQbSyncPanel
               kind="labor"
               syncEnabled={syncEnabled}
               syncReady={Boolean(sync?.ready)}
@@ -113,17 +113,21 @@ export default async function LaborPage({
               syncedAtLabel={sync?.itemsSyncedAt ? sync.itemsSyncedAt.toLocaleString() : null}
               lastError={sync?.lastError ?? null}
               qbCounts={sync?.counts ?? { parts: 0, labor: 0, equipment: 0 }}
-              csvTemplateHref="/labor-template.csv"
-              csvTitle="Import CSV"
-              csvHelp={
-                <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
-                  <li>In QuickBooks, export Products and Services (or the Item list).</li>
-                  <li>Save as CSV. Service and labor items are imported; inventory parts are skipped.</li>
-                  <li>Matching names update; new names are added.</li>
-                </ol>
-              }
-              csvForm={<LaborImportForm />}
             />
+            <section>
+              <h2 className="font-display text-xl">Import labor items</h2>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
+                <li>In QuickBooks, export Products and Services (or the Item list).</li>
+                <li>Save as CSV. Service and labor items are imported; inventory parts are skipped.</li>
+                <li>Matching names update; new names are added.</li>
+              </ol>
+              <p className="mt-2 text-sm">
+                <a href="/labor-template.csv" className="text-emerald-800 hover:underline">
+                  Download a sample CSV
+                </a>
+              </p>
+              <LaborImportForm />
+            </section>
             <section>
               <h2 className="font-display text-xl">Add one labor item</h2>
               <ActionForm action={createCatalogLaborAction} className="mt-3 space-y-3 rounded-xl border border-stone-200 bg-white p-4">
