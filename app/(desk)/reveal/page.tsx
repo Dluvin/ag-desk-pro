@@ -18,6 +18,7 @@ import {
 } from "@/lib/plans";
 import { PlanLimitNote } from "@/components/PlanLimitNote";
 import { ensureQbwcConfig } from "@/lib/qbwc";
+import { catalogSyncStatus, ensureQbItemSchema } from "@/lib/qb-items";
 import { QbwcSetup } from "@/components/QbwcSetup";
 
 export default async function RevealSettingsPage() {
@@ -44,6 +45,8 @@ export default async function RevealSettingsPage() {
     qbwc && qbCustomersOn
       ? await prisma.qbCustomer.count({ where: { organizationId: session.organizationId } })
       : 0;
+  if (qbConnectorOn) await ensureQbItemSchema();
+  const catalog = qbConnectorOn ? await catalogSyncStatus(session.organizationId) : null;
 
   const configured = gpsOn ? Boolean(await loadRevealCreds(session.organizationId)) : false;
   const vehicles = configured ? await storedRevealVehicles(session.organizationId) : [];
@@ -72,6 +75,10 @@ export default async function RevealSettingsPage() {
             customerCount={customerCount}
             customersSyncedAt={qbwc.customersSyncedAt}
             customersSyncRequested={qbwc.customersSyncRequested}
+            catalogEnabled={qbConnectorOn}
+            catalogSyncedAt={catalog?.itemsSyncedAt ?? null}
+            catalogSyncRequested={Boolean(catalog?.itemsSyncRequested)}
+            catalogCounts={catalog?.counts}
           />
         </div>
       ) : (

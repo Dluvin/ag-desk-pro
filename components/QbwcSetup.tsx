@@ -1,5 +1,9 @@
 import { ActionForm } from "@/components/ActionForm";
-import { requestQbCustomerSyncAction, setQbwcPasswordAction } from "@/lib/qbwc-actions";
+import {
+  requestQbCatalogSyncAction,
+  requestQbCustomerSyncAction,
+  setQbwcPasswordAction,
+} from "@/lib/qbwc-actions";
 
 type QbwcSetupProps = {
   username: string;
@@ -12,6 +16,10 @@ type QbwcSetupProps = {
   customerCount?: number;
   customersSyncedAt?: Date | null;
   customersSyncRequested?: boolean;
+  catalogEnabled?: boolean;
+  catalogSyncedAt?: Date | null;
+  catalogSyncRequested?: boolean;
+  catalogCounts?: { parts: number; labor: number; equipment: number };
   estimatesEnabled?: boolean;
 };
 
@@ -26,6 +34,10 @@ export function QbwcSetup({
   customerCount = 0,
   customersSyncedAt = null,
   customersSyncRequested = false,
+  catalogEnabled = false,
+  catalogSyncedAt = null,
+  catalogSyncRequested = false,
+  catalogCounts = { parts: 0, labor: 0, equipment: 0 },
   estimatesEnabled = true,
 }: QbwcSetupProps) {
   return (
@@ -38,7 +50,10 @@ export function QbwcSetup({
         This is a separate application from any other Web Connector file you already run. In Web Connector the
         application name is <span className="font-mono">AGDESKPRO</span>.
         {estimatesEnabled
-          ? " The QuickBooks customer is the farm's QuickBooks customer name when that field is filled in. QuickBooks items are not used."
+          ? " The QuickBooks customer is the farm's QuickBooks customer name when that field is filled in."
+          : ""}
+        {catalogEnabled
+          ? " You can also sync Products and Services into the Parts, Labor, and Equipment catalogs."
           : ""}
       </p>
       <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-stone-700">
@@ -90,6 +105,14 @@ export function QbwcSetup({
           {customersSyncRequested ? " · sync waiting for Web Connector" : ""}
         </p>
       ) : null}
+      {catalogEnabled ? (
+        <p className="mt-2 text-sm text-stone-700">
+          Item catalogs: {catalogCounts.parts.toLocaleString()} parts · {catalogCounts.labor.toLocaleString()} labor ·{" "}
+          {catalogCounts.equipment.toLocaleString()} equipment
+          {catalogSyncedAt ? ` · synced ${catalogSyncedAt.toLocaleString()}` : " · not synced yet"}
+          {catalogSyncRequested ? " · sync waiting for Web Connector" : ""}
+        </p>
+      ) : null}
       {lastError ? <p className="mt-2 text-sm text-red-700">{lastError}</p> : null}
       <ActionForm action={setQbwcPasswordAction} className="mt-4 flex flex-wrap items-end gap-2">
         <label className="text-sm font-medium">
@@ -120,6 +143,17 @@ export function QbwcSetup({
           <p className="mt-2 text-xs text-stone-500">
             Then run Update Selected on AGDESKPRO in Web Connector. Phones and tablets cache the list for offline
             inspections.
+          </p>
+        </ActionForm>
+      ) : null}
+      {catalogEnabled ? (
+        <ActionForm action={requestQbCatalogSyncAction} className="mt-3">
+          <button className="rounded-lg border border-emerald-800 px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-50">
+            Queue parts / labor / equipment sync
+          </button>
+          <p className="mt-2 text-xs text-stone-500">
+            Pulls the live QuickBooks item list into Ag Desk catalogs. You can also sync or import CSV from the Parts,
+            Labor, and Equipment pages.
           </p>
         </ActionForm>
       ) : null}

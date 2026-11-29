@@ -7,8 +7,11 @@ import { CATALOG_PAGE_SIZE, countCatalogParts, parseCatalogPage, searchCatalogPa
 import { createCatalogPartAction, updateCatalogPartAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { PartsImportForm } from "@/components/PartsImportForm";
+import { CatalogSourceImport } from "@/components/CatalogSourceImport";
 import { CatalogSearchBox } from "@/components/CatalogSearchBox";
 import { CatalogPager } from "@/components/CatalogPager";
+import { orgQbCustomerListIsOn, orgQbwcIsOn } from "@/lib/ocr-samples";
+import { catalogSyncStatus } from "@/lib/qb-items";
 
 export const maxDuration = 120;
 
@@ -39,6 +42,9 @@ export default async function PartsPage({
   const from = matched === 0 ? 0 : (page - 1) * CATALOG_PAGE_SIZE + 1;
   const to = (page - 1) * CATALOG_PAGE_SIZE + shown.length;
   const canEdit = canManageParts(session.role);
+  const syncEnabled =
+    canEdit && ((await orgQbwcIsOn(session.organizationId)) || (await orgQbCustomerListIsOn(session.organizationId)));
+  const sync = canEdit ? await catalogSyncStatus(session.organizationId) : null;
 
   return (
     <div className="grid gap-8 lg:grid-cols-5">
@@ -189,23 +195,30 @@ export default async function PartsPage({
       <div className="lg:col-span-2 space-y-8">
         {canEdit ? (
           <>
-            <section>
-              <h2 className="font-display text-xl">Import from QuickBooks</h2>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
-                <li>In QuickBooks, open Products and Services (or the Item list).</li>
-                <li>Export to Excel, then save as CSV — or export IIF INVITEM rows.</li>
-                <li>Upload that file here. Matching names update; new names are added.</li>
-              </ol>
-              <p className="mt-2 text-sm text-stone-600">
-                Large lists (~12,000 parts) are imported in small batches so the upload does not time out. Save Excel as CSV or IIF, under 20 MB.
-              </p>
-              <p className="mt-2 text-sm">
-                <a href="/quickbooks-parts-template.csv" className="text-emerald-800 hover:underline">
-                  Download a sample CSV
-                </a>
-              </p>
-              <PartsImportForm />
-            </section>
+            <CatalogSourceImport
+              kind="parts"
+              syncEnabled={syncEnabled}
+              syncReady={Boolean(sync?.ready)}
+              syncPending={Boolean(sync?.itemsSyncRequested)}
+              syncedAtLabel={sync?.itemsSyncedAt ? sync.itemsSyncedAt.toLocaleString() : null}
+              lastError={sync?.lastError ?? null}
+              qbCounts={sync?.counts ?? { parts: 0, labor: 0, equipment: 0 }}
+              csvTemplateHref="/quickbooks-parts-template.csv"
+              csvTitle="Import CSV / IIF"
+              csvHelp={
+                <>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-600">
+                    <li>In QuickBooks, open Products and Services (or the Item list).</li>
+                    <li>Export to Excel, then save as CSV — or export IIF INVITEM rows.</li>
+                    <li>Upload that file here. Matching names update; new names are added.</li>
+                  </ol>
+                  <p className="mt-2 text-sm text-stone-600">
+                    Large lists are imported in small batches so the upload does not time out. Keep files under 20 MB.
+                  </p>
+                </>
+              }
+              csvForm={<PartsImportForm />}
+            />
             <section>
               <h2 className="font-display text-xl">Add one part</h2>
               <ActionForm action={createCatalogPartAction} className="mt-3 space-y-3 rounded-xl border border-stone-200 bg-white p-4">
