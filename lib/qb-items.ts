@@ -13,16 +13,25 @@ export async function ensureQbItemSchema() {
     schemaReady = (async () => {
       const cols = await prisma.$queryRawUnsafe<Array<{ name: string }>>("PRAGMA table_info(QbwcConfig)");
       const names = new Set(cols.map((col) => col.name));
+      let altered = false;
       if (!names.has("itemsSyncedAt")) {
         await prisma.$executeRawUnsafe("ALTER TABLE QbwcConfig ADD COLUMN itemsSyncedAt DATETIME");
+        altered = true;
       }
       if (!names.has("itemsIteratorId")) {
         await prisma.$executeRawUnsafe("ALTER TABLE QbwcConfig ADD COLUMN itemsIteratorId TEXT");
+        altered = true;
       }
       if (!names.has("itemsSyncRequested")) {
         await prisma.$executeRawUnsafe(
           "ALTER TABLE QbwcConfig ADD COLUMN itemsSyncRequested BOOLEAN NOT NULL DEFAULT 0",
         );
+        altered = true;
+      }
+      // Prisma may cache the pre-ALTER SQLite schema on the open connection.
+      if (altered) {
+        await prisma.$disconnect();
+        await prisma.$connect();
       }
     })().catch((error) => {
       schemaReady = null;
@@ -191,11 +200,16 @@ export function itemCatalogQueryXml(iteratorId: string, major: string, minor: st
       : `${maj}.${Number.isFinite(min) ? min : 0}`;
 
   // Full Item*Ret (no IncludeRetElement) so Service SalesOrPurchase rates come through.
+  // MaxReturned on both Start and Continue — QB Desktop expects it on iterator pages.
   const body = iteratorId
-    ? `<ItemQueryRq requestID="catalog-items" iterator="Continue" iteratorID="${encodeXml(iteratorId)}"></ItemQueryRq>`
+    ? [
+        `<ItemQueryRq requestID="catalog-items" iterator="Continue" iteratorID="${encodeXml(iteratorId)}">`,
+        `<MaxReturned>100</MaxReturned>`,
+        `</ItemQueryRq>`,
+      ].join("\r\n")
     : [
         `<ItemQueryRq requestID="catalog-items" iterator="Start">`,
-        `<MaxReturned>50</MaxReturned>`,
+        `<MaxReturned>100</MaxReturned>`,
         `<ActiveStatus>ActiveOnly</ActiveStatus>`,
         `</ItemQueryRq>`,
       ].join("\r\n");

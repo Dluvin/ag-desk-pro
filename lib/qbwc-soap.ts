@@ -99,13 +99,17 @@ async function nextRequestXml(sessionId: string, organizationId: string, major: 
   // Update Selected is not an empty no-op the first time).
   if (qbOn || customersOn) {
     await ensureQbItemSchema();
-    let config = await prisma.qbwcConfig.findFirst({ where: { organizationId } });
-    if (config && !config.itemsSyncRequested && !config.itemsIteratorId && !config.itemsSyncedAt) {
-      config = await prisma.qbwcConfig.update({
-        where: { organizationId },
-        data: { itemsSyncRequested: true, lastError: null },
-      });
-    }
+    // Raw UPDATE avoids Prisma throwing if the connection briefly lags behind ALTER.
+    await prisma.$executeRawUnsafe(
+      `UPDATE "QbwcConfig"
+       SET "itemsSyncRequested" = 1, "lastError" = NULL
+       WHERE "organizationId" = ?
+         AND COALESCE("itemsSyncRequested", 0) = 0
+         AND ("itemsIteratorId" IS NULL OR "itemsIteratorId" = '')
+         AND "itemsSyncedAt" IS NULL`,
+      organizationId,
+    );
+    const config = await prisma.qbwcConfig.findFirst({ where: { organizationId } });
     if (config && (config.itemsSyncRequested || config.itemsIteratorId)) {
       await prisma.qbwcSession.update({
         where: { id: sessionId },
@@ -235,7 +239,7 @@ export function qbwcFile(opts: {
 `;
 }
 
-export async function handleQbwcSoap(xml: string, soapAction: string) {
+async function handleQbwcSoapInner(xml: string, soapAction: string) {
   const op = operationName(xml, soapAction).toLowerCase();
   if (op === "serverversion") return stringResult("serverVersion", "1.10");
   if (op === "clientversion") return stringResult("clientVersion", "");
@@ -521,16 +525,12 @@ export async function handleQbwcSoap(xml: string, soapAction: string) {
           data: { status: "ERROR", error: error || "Connection error" },
         });
       }
+      // Keep catalog / customer sync queued across transient network drops so the
+      // next Update Selected retries instead of going idle with an empty queue.
       await prisma.qbwcConfig.update({
         where: { organizationId: session.organizationId },
         data: {
           lastError: error || "Connection error",
-          ...(session.jobId === CUSTOMERS_JOB
-            ? { customersSyncRequested: false, customersIteratorId: null }
-            : {}),
-          ...(session.jobId === CATALOG_ITEMS_JOB
-            ? { itemsSyncRequested: false, itemsIteratorId: null }
-            : {}),
         },
       });
     }
@@ -542,4 +542,45 @@ export async function handleQbwcSoap(xml: string, soapAction: string) {
   }
   if (op === "closeconnection") return stringResult("closeConnection", "OK");
   return stringResult("getLastError", "Unknown SOAP method");
+}
+
+/** Never drop the TCP connection on handler errors — QBWC treats that as QBWC1041. */
+export async function handleQbwcSoap(xml: string, soapAction: string) {
+  try {
+    return await handleQbwcSoapInner(xml, soapAction);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("[qbwc]", operationName(xml, soapAction), message);
+    const op = operationName(xml, soapAction).toLowerCase();
+    const ticket = xmlText(xml, "ticket");
+    if (ticket) {
+      try {
+        const session = await getQbwcSession(ticket);
+        if (session) {
+          await prisma.qbwcSession.update({
+            where: { id: ticket },
+            data: { lastError: message.slice(0, 500) },
+          });
+          await prisma.qbwcConfig.update({
+            where: { organizationId: session.organizationId },
+            data: {
+              lastError: message.slice(0, 500),
+              // Keep catalog sync armed so the next tick retries.
+              itemsSyncRequested: true,
+            },
+          });
+        }
+      } catch (persistError) {
+        console.error("[qbwc] failed to persist lastError", persistError);
+      }
+    }
+    if (op === "receiveresponsexml") return intResult("receiveResponseXML", -1);
+    if (op === "sendrequestxml") return stringResult("sendRequestXML", "");
+    if (op === "authenticate") {
+      return soapEnvelope(
+        `<authenticateResponse><authenticateResult><string></string><string>nvu</string></authenticateResult></authenticateResponse>`,
+      );
+    }
+    return stringResult("getLastError", message.slice(0, 500));
+  }
 }
