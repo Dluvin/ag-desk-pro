@@ -61,6 +61,9 @@ export function Nav({
       ]
     : [];
   const reportLinks = [
+    ...(session.role === ROLES.ADMIN
+      ? [{ href: "/ops", label: t(locale, "nav.opsDashboard") }]
+      : []),
     { href: "/reports", label: t(locale, "nav.woReports") },
     { href: "/reports/pivots", label: t(locale, "nav.pivotReports") },
     { href: "/reports/customers", label: t(locale, "nav.customerReports") },
