@@ -2,6 +2,11 @@
  * Import MidSouth American Irrigation staff into Ag Desk Pro.
  * Source: employees workbook → data/midsouth-staff.csv
  *
+ * Login email preference:
+ *   1. @americanirrigation.com (work or personal column)
+ *   2. other work email
+ *   3. personal email
+ *
  * Job titles map onto desk roles (created/assigned as needed):
  *   Office                         → CLERICAL
  *   Service Tech / Well Operator /
@@ -130,6 +135,26 @@ function mapJobTitleToRole(title) {
   return null;
 }
 
+function isAmericanIrrigationEmail(email) {
+  return /@americanirrigation\.com$/i.test(String(email || "").trim());
+}
+
+/** Prefer @americanirrigation.com, then work email, then personal / generic email. */
+function pickStaffEmail(workEmail, personalEmail) {
+  const work = String(workEmail || "")
+    .trim()
+    .toLowerCase();
+  const personal = String(personalEmail || "")
+    .trim()
+    .toLowerCase();
+  for (const candidate of [work, personal]) {
+    if (candidate.includes("@") && isAmericanIrrigationEmail(candidate)) return candidate;
+  }
+  if (work.includes("@")) return work;
+  if (personal.includes("@")) return personal;
+  return "";
+}
+
 function loadStaff(csvPath) {
   if (!fs.existsSync(csvPath)) {
     throw new Error(`Staff CSV not found: ${csvPath}`);
@@ -140,15 +165,22 @@ function loadStaff(csvPath) {
   const idx = (name) => headers.indexOf(name);
   const iName = idx("name");
   const iEmail = idx("email");
+  const iWork = idx("work_email");
+  const iPersonal = idx("personal_email");
   const iRole = idx("role");
   const iTitle = idx("job_title");
   const iPhone = idx("phone");
   const staff = [];
   for (const row of rows.slice(1)) {
     const name = String(row[iName] || "").trim();
-    const email = String(row[iEmail] || "")
-      .trim()
-      .toLowerCase();
+    const workEmail = iWork >= 0 ? row[iWork] : "";
+    const personalEmail =
+      iPersonal >= 0 ? row[iPersonal] : iEmail >= 0 ? row[iEmail] : "";
+    const email =
+      pickStaffEmail(workEmail, personalEmail) ||
+      String(row[iEmail] || "")
+        .trim()
+        .toLowerCase();
     const jobTitle = iTitle >= 0 ? String(row[iTitle] || "").trim() : "";
     let role = String(row[iRole] || "")
       .trim()

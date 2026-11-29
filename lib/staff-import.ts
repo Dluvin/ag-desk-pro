@@ -15,6 +15,8 @@ type Mapped = {
   firstName?: string;
   lastName?: string;
   email?: string;
+  workEmail?: string;
+  personalEmail?: string;
   phone?: string;
   password?: string;
   vehicle?: string;
@@ -33,6 +35,11 @@ const HEADER_ALIASES: Record<string, keyof Mapped> = {
   email: "email",
   "e-mail": "email",
   "email address": "email",
+  "work email": "workEmail",
+  "work e-mail": "workEmail",
+  "company email": "workEmail",
+  "personal email": "personalEmail",
+  "personal e-mail": "personalEmail",
   phone: "phone",
   mobile: "phone",
   cell: "phone",
@@ -48,6 +55,20 @@ const HEADER_ALIASES: Record<string, keyof Mapped> = {
   position: "role",
   "job title": "role",
 };
+
+const AMERICAN_IRRIGATION_EMAIL = /@americanirrigation\.com$/i;
+
+/** Prefer @americanirrigation.com, then work email, then personal / generic email. */
+export function pickStaffEmail(workEmail?: string | null, personalEmail?: string | null) {
+  const work = (workEmail ?? "").trim().toLowerCase();
+  const personal = (personalEmail ?? "").trim().toLowerCase();
+  for (const candidate of [work, personal]) {
+    if (candidate.includes("@") && AMERICAN_IRRIGATION_EMAIL.test(candidate)) return candidate;
+  }
+  if (work.includes("@")) return work;
+  if (personal.includes("@")) return personal;
+  return "";
+}
 
 export function parseStaffRole(value: string | undefined) {
   const v = (value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -116,7 +137,14 @@ export function parseStaffImport(text: string): ImportedStaff[] {
   if (rows.length < 2) return [];
   const headers = rows[0].map(normalizeHeader);
   const indexes = headers.map((header) => HEADER_ALIASES[header] ?? null);
-  if (!indexes.includes("email") && !indexes.includes("name")) return [];
+  if (
+    !indexes.includes("email") &&
+    !indexes.includes("workEmail") &&
+    !indexes.includes("personalEmail") &&
+    !indexes.includes("name")
+  ) {
+    return [];
+  }
 
   const staff: ImportedStaff[] = [];
   for (const row of rows.slice(1)) {
@@ -128,9 +156,13 @@ export function parseStaffImport(text: string): ImportedStaff[] {
     const name =
       (raw.name ?? "").trim() ||
       [raw.firstName, raw.lastName].filter(Boolean).join(" ").trim();
-    const email = (raw.email ?? "").trim().toLowerCase();
+    // Generic "email" column is treated as personal/fallback when work/personal are separate.
+    const email = pickStaffEmail(
+      raw.workEmail,
+      raw.personalEmail || raw.email,
+    );
     const role = parseStaffRole(raw.role);
-    if (!name || !email || !email.includes("@") || !role) continue;
+    if (!name || !email || !role) continue;
     staff.push({
       name,
       email,
