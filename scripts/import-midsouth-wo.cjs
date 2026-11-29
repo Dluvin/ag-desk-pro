@@ -4,9 +4,8 @@
  * - create customers (farmers) from CUSTOMER
  * - create site assets (pivots) from SITE NAME + GOOGLE PIN LOCATION
  * - create work orders (tickets) from each service order row
- * Closed / COMPLETED when:
- * - INVOICE # is present on the Google Sheet row, or
- * - the row is green-highlighted (closed_green=1)
+ * Closed / COMPLETED only when INVOICE # is present on the Google Sheet row.
+ * Green highlighting is ignored (not closed).
  *
  * CSV: data/midsouth-wo.csv
  * Source sheet: https://docs.google.com/spreadsheets/d/1HWfIjPqARGR8UqUEtKlO5YZ_9_QyE6vjcSU4P4Fd3rM
@@ -147,7 +146,7 @@ function normalizeInvoiceNumber(raw) {
 }
 
 function isClosedRow(row) {
-  return Boolean(row.invoiceNumber) || Boolean(row.closedGreen);
+  return Boolean(row.invoiceNumber);
 }
 
 function readRows() {
@@ -374,7 +373,7 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
   }
 
   const when = parseSheetDate(row.date);
-  // Any real INVOICE # (or green row) closes the work order in Ag Desk.
+  // Only a real INVOICE # closes the work order. Green rows stay open.
   const closed = isClosedRow(row);
   const data = {
     farmerId: farmer.id,
@@ -384,10 +383,8 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
     description: buildDescription(row),
     status: closed ? "COMPLETED" : "OPEN",
     priority: "NORMAL",
-    invoiceNumber:
-      row.invoiceNumber ||
-      (row.closedGreen ? `GREEN-${row.orderNumber || row.date}` : null),
-    invoiceAmount: closed ? row.invoiceAmount ?? 0 : row.invoiceAmount,
+    invoiceNumber: row.invoiceNumber || null,
+    invoiceAmount: closed ? row.invoiceAmount ?? 0 : null,
     scheduledAt: when,
     closedAt: closed ? when : null,
     createdAt: when,
