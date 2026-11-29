@@ -56,7 +56,8 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 4/5/26,Steven Stewart,Garrett Zimmatic,OH pipe replace,ST0055,,Build Crew,R.Cash,,M5009,$750,0
 4/5/26,Lynn Scarbrough,Pillowville,Spring start up,ST0056,,Dylan,,,M5079,$400,0
 4/5/26,Brent Baier,Behind David's,"Replace first pipe/first span 8 5/8""",ST0057,,Rich/Build Crew,,,M5344,"$5,655",0
-4/5/26,Kent Smithson,Daddy's House,Field Commander Install,ST0058,"https://maps.app.goo.gl/c2Tz93X6vc6AL33VA36.183485, -89.087568",Dylan,R.Cash,,M5062,"$1,337",0
+4/5/26,Kent Smithson,Daddy's House,Field Commander Install,ST0058,"https://maps.app.goo.gl/c2Tz93X6vc6AL33VA
+36.183485, -89.087568",Dylan,R.Cash,,M5062,"$1,337",0
 4/5/26,Hancock Farms,Sycomore,Locate underground wire,ST0059,,Hunter,,,M5045,$445,0
 4/5/26,Pictsweet,3-5 Pivot,Rewire pump panel,ST0060,,Hunter,,,M5012,$398,0
 4/5/26,Brent Baier,Behind Scott's,No power in panel,ST0061,,Brian,,,M5017,$395,0
@@ -102,7 +103,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 4/15/26,Ashley Elmore,4 pivots just built,"Make sure Agsense ready, walk and run. Will need 4 Agsense",ST0101,,John,J.Butler,,M5191 & M5209,"$17,135",0
 4/14/26,Paul Albright,Albright Reinke,Generator shows ECU Comm Loss,ST0102,,Hunter,,,M5104,,0
 4/15/26,Kent Smithson,All Pivots except Yorkville,Flow test per NRCS standards,ST0103,,Joe/Rich,,,,,0
-4/15,Tygh Brogdon,Black Bayou,New duck hole well and electric service,ST0104,https://maps.app.goo.gl/BAN7D3bsRybfvG1R8?g_st=ic,Jason/Hunter,,POSTED INV FROM AM,M5820,,1
+4/15,Tygh Brogdon,Black Bayou,New duck hole well and electric service,ST0104,https://maps.app.goo.gl/BAN7D3bsRybfvG1R8?g_st=ic,Jason/Hunter,,POSTED INV FROM AM,M5820,,0
 4/15,T&H Farms (Trenton),TJ Butler,Move sprinklers to the top.,ST0105,,,,,M5077,"$3,504",0
 4/17,Rod Karcher,Maxwell,No power in panel,ST0106,"34.902887,-89.221382",John,,,M5075,$210,0
 4/17,Mike Sanders,Flood Control Pump,Vibration in gearhead,ST0107,https://maps.app.goo.gl/WPjVzvg494puTeMD7,Rich,,,M5503,"$2,920",0
@@ -138,7 +139,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 5/4,Doug Davis,Fish Pond Bottom,Safety fault (left 2 contractors),ST0139,,Justin,,,M5133,$406,0
 5/5,Sullivan Farms GP,All TN Pivots,Flush well and startup,ST0140,,,,,M5277,"$2,110",0
 5/6,Miller's Pond HOA,Millers pond well,Well service call.,ST0141,https://maps.app.goo.gl/V4gYjsn3Lcbh7pj8A?g_st=ic,,,Eric Cloud 901-491-4448,M5180,$515,0
-5/6,Rob Caldwell,Hwy. 152 Duck Hole,"Underground piping, Electrical",ST0142,https://maps.app.goo.gl/16NnG8ZURJCEDbbdA,Rich/Hunter,,,M5724,,1
+5/6,Rob Caldwell,Hwy. 152 Duck Hole,"Underground piping, Electrical",ST0142,https://maps.app.goo.gl/16NnG8ZURJCEDbbdA,Rich/Hunter,,,M5724,,0
 5/9,T and H (don thompson),Little church,No power on panel,ST0143,,Justin,,,M5151,$220,0
 5/9,Seely Irrigation,Yetis Reinke,Build new towable Reinke,ST0144,,Build crew,,Send invoice to Seely Irrigation,M5278,"$6,909",0
 5/9,American Irrigation - Unadilla,,Build new and used pivots,ST0145,,Build crew,,,M5217,"$18,423",0
@@ -218,7 +219,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 6/8,John Cloar/Warranty,Pioneer,AgSense modem update to TELIT WI - File under warranty,ST0221,,Rob,,,M5334,,0
 6/8,Link Carlton,Mothers,Install new chem check valve and hardware,ST0222,,Gabby and Saul,,,M5263,$377,0
 6/8,John Sullivan GP,Murell Road,PowerUnit sputtering. Blowing black smoke.,ST0223,https://maps.app.goo.gl/Y1J4FGg3t6gp9QGS6?g_st=ic,John or Rob,,,M5264,"$2,258",0
-6/9,Conrad Powers,Hay shed bottom,Riser rods and j pipe gaskets replaced,ST0224,"(35.1847655, -89.1822736)",Rob,,,M5261,M5292,0
+6/9,Conrad Powers,Hay shed bottom,Riser rods and j pipe gaskets replaced,ST0224,"(35.1847655, -89.1822736)",Rob,,,M5261,,0
 6/9,John Sullivan GP,Long Bottom #4,Engine didn't shut off when it hit barricade.,ST0225,https://maps.app.goo.gl/zGLcv7zckaEjMkWV8?g_st=ic,John,,,M5265,$245,0
 6/9,Bart Hunt,Old Zim,,ST0226,https://maps.app.goo.gl/2u6nzSksDoh2aiYC8,John,,,M5257,"$9,003",0
 6/9,John Sullivan,Beacon light,Last pipe on overhang broken,ST0227,https://maps.app.goo.gl/adJr3GwNyBN3Tb3K9?g_st=ic,Justin/gabby,,,M5270,"$3,626",0
@@ -299,7 +300,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 6/30,Peyton Harper,Stockton Davidson Pivot,Stall shutdown and no EG,ST0303,https://maps.app.goo.gl/dGiUEAp5epTcb8Fc6,Brian/Rich,,GPS fixed. OH needs flushed,M5386,"$1,320",0
 7/1,Clint Diggs,Shop South,Well won't start. No power thru soft start,ST0304,https://maps.app.goo.gl/Me4Tg4ZVsh8nWFyu8?g_st=ic,Hunter/Joe/Tyler,,Well motor needs to be pulled and replaced. Sub,M5391,"$5,820",0
 7/1,Clint Diggs,Whitlock west,Well connection repair.  Delivered Part (NO LABOR)?,ST0305,https://maps.app.goo.gl/qCmF1s2fcUPKVk7K9?g_st=ic,Tyler,,,,,0
-7/1,Dewayne Hendrix,Pat Mann - Fulton Rd,Well shaking badly  PULL PUMP,ST0306,https://maps.app.goo.gl/C8pJ7z63uJCidPHE9?g_st=ic,Joe,,Complete,,,1
+7/1,Dewayne Hendrix,Pat Mann - Fulton Rd,Well shaking badly  PULL PUMP,ST0306,https://maps.app.goo.gl/C8pJ7z63uJCidPHE9?g_st=ic,Joe,,Complete,,,0
 7/1,Patsy Ellis/Jeff Brewer,Bradley Boat Ramp,Stuffing Box Leaking,ST0307,https://maps.app.goo.gl/Pi4Czrf6TPxZmDPbA?g_st=ic,Joe,,Blake Brewer is grower,,,0
 8/4,Scott Davis,Check with Rich,Commander VP installs x7,ST0308,,Dylan,,,,,0
 8/4,Ronnie Johns,Check with Rich,Commander VP installs x 3 and IconX installs x 2,ST0309,,Dylan,,,,,0
@@ -314,7 +315,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 7/1,Kelly Enterprises,McGowan House,Display is in and out/ Used door module?,ST0318,,Justin / Rob,,,M5458,$630,0
 7/1,Tyson Greene,Finis Corley,Will only walk when holding the override.,ST0319,https://maps.app.goo.gl/DLe2TH6xzyqXW4iQ6?g_st=ic,Rich/Dylan,,,M5641,$703,0
 7/1,KB Ag Supply,New Market AL,4 span crash repair.,ST0320,,Build crew,,,M5519,"$9,372",0
-7/1,Beckman Farms,Swan Pond Rd,Unplanned Stop. Panel show position sensor.,ST0321,https://maps.app.goo.gl/bpqA4n19gpjU1cVf8?g_st=ac,Hunter,,Waiting to be legal in Illinois,M5880,,1
+7/1,Beckman Farms,Swan Pond Rd,Unplanned Stop. Panel show position sensor.,ST0321,https://maps.app.goo.gl/bpqA4n19gpjU1cVf8?g_st=ac,Hunter,,Waiting to be legal in Illinois,M5880,,0
 7/2,Tosh Farms,Bush Pivot,Well pump motor blowing fuses after 5 minutes,ST0322,https://maps.app.goo.gl/PZf7EeAqWKKhM7vR8,Hunter,,,M5394,$515,0
 7/2,Tosh Farms,Jamie Full Circle Pivot,Well will not work in auto,ST0323,https://maps.app.goo.gl/NAreuVobBQCXKw3h9,Hunter,,Needs new board in FieldNet Box,M5412,,0
 7/2,Kent Smithson,Worrell Pivot,Low water pressure. 6# at the center,ST0324,https://maps.app.goo.gl/Ye3XNoNUwZVX9VN68,Rich,,Wait until fall,,,0
@@ -389,14 +390,14 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 7/22,Dowdy farms,Robert's place,Smoke came out of wiring box on well motor,ST0395,https://maps.app.goo.gl/fJKYLoDHzSZb5V7BA?g_st=ic,Brian,,"Invoice goes to 1/3 Waldrup dowdy, 2/3 dowdy farms",M5473,$280,0
 7/22,Amberg farms,Reserve rd,End gun isn't working,ST0396,https://maps.app.goo.gl/sZP1jx3vJ2bXjrng9?g_st=ic,Brian,,Settings wrong in panel. No charge,,,0
 7/22,Amberg farms,311 Reinke,Replace gasket on riser pipe,ST0397,https://maps.app.goo.gl/zWb2Zb13Wxdc8RQNA?g_st=ic,Brian,,,,,0
-7/22,Moore,Tulley Moore Valley,Assist with power unit service,ST0398,https://maps.app.goo.gl/ZSRTYH2cULz7aRv98?g_st=ic,Hunter,,,M5491,,1
+7/22,Moore,Tulley Moore Valley,Assist with power unit service,ST0398,https://maps.app.goo.gl/ZSRTYH2cULz7aRv98?g_st=ic,Hunter,,,M5491,,0
 7/22,Ronnie Hollingshead,Home,Replace 60 hp well motor,ST0399,https://maps.app.goo.gl/bcfMaYkYBvGAo2XQ6?g_st=ic,Shawn/John,,,M5783,"$6,742",0
 7/22,McDaniel,Michigan City MS,Change contractors and overloads. Justin has info,ST0400,https://maps.app.goo.gl/d9zZ7A3VXh84xPH47?g_st=ic,Rob,,,M5486,"$1,375",0
 7/22,Caleb Jarrett,Jones Ridge Road,Rewire and install phase convertor that was removed in the spring,ST0401,https://maps.app.goo.gl/DQc6ArZwEvsfPwQR8?g_st=ac,Brian/Hunter,,Waiting on Electric Company.  Need to return after,,,0
 7/22,McConnell farms,John's house,Well will not come on unless you physically push in the contactor,ST0402,https://maps.app.goo.gl/Fyj4HvBfdRP266Mh7?g_st=ic,Rich,,,M5479,$708,0
 7/23,OCFC-Grisham,Shatz,Will not move,ST0403,https://maps.app.goo.gl/vuZC2jpyoufWB3vo6?g_st=ic,Rich,,It is running. Possible Iconx retro,,,0
 7/23,Coates,Shop,2 pivots with endguns not oscillating.  Add R55. Call Landon before you came.,ST0404,,Brad,,,M5506,"$2,109",0
-7/23,Leena Asbridge,Copeland,Possibly bad underground- need locater,ST0405,,Dylan/Rich,,Replace underground wire and control panel after harvest- insurance,M5873,,1
+7/23,Leena Asbridge,Copeland,Possibly bad underground- need locater,ST0405,,Dylan/Rich,,Replace underground wire and control panel after harvest- insurance,M5873,,0
 7/23,Amberg farms,State line farm,Clutch on pto unit slipping also the agsense for this pivot isn't even showing up on his app.   Said it was but isn't there now at all,ST0406,https://maps.app.goo.gl/mgmX4BLuQS9UPpGa7?g_st=ic,Dylan,,,M5484,"$2,682",0
 7/23,Brent Baier,Keely Mill,Agsense lagging,ST0407,,Dylan,,,M5534,$240,0
 7/24,Robby Baker,Terrell Reinke,Safety fault,ST0408,https://maps.app.goo.gl/GVD29id1xEcfPEQ76?g_st=ic,Brian,,,M5490,$380,0
@@ -426,7 +427,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 7/30,Joe don house,Graham front t&l,Over hang crash,ST0433,https://maps.app.goo.gl/diZ97rWEvBtPhtfv5?g_st=ic,Hunter/Build Crew,,,,,0
 7/30,Mid South Family Farm,Pivot 64,Generator bad,ST0434,https://maps.app.goo.gl/LH9hUnyucjkGcWoz8,Rob,,,M5772,"$6,333",0
 7/30,Rickey Beaird,Woods farm,Replace Chem valve and slider and J pipe,ST0435,https://maps.app.goo.gl/gDA6AY9MaWi9bpRU9?g_st=ic,Dylan/Victor,,,M5584,"$3,167",0
-7/31,Joe don house,Rushing Reinke,Blew fuses they replaced them it ran for alittle while fine then stopped again,ST0436,https://maps.app.goo.gl/qgCaRPvuQoJcEJgn7?g_st=ic,Brian,,,,,1
+7/31,Joe don house,Rushing Reinke,Blew fuses they replaced them it ran for alittle while fine then stopped again,ST0436,https://maps.app.goo.gl/qgCaRPvuQoJcEJgn7?g_st=ic,Brian,,,,,0
 7/31,Michael Tapp,Behind shop,Well won't come on and needs a bucket of Turbine32,ST0437,https://maps.app.goo.gl/RP9Rzcj7iyReGLAL8?g_st=ic,Rob,,,M5550,$428,0
 7/31,Anthony Williams,Ky. Bend T-L,Out of alignment,ST0438,https://maps.app.goo.gl/eERqy1U8CCZaY6ds8?g_st=ic,Hunter,,,M5549,$563,0
 7/31,Peyton Harper,Shop Reinke,B phase is lost. Bad underground?,ST0439,https://maps.app.goo.gl/kLU3VAdnxdsYh33y6?g_st=ic,Brian,,,M5532,"$1,195",0
@@ -435,7 +436,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 8/3,Yarbro Farms- Dukedom,Travis West,Possible pump replacement,ST0442,https://maps.app.goo.gl/hW4fWZmjh4byVmWQ8?g_st=ic,Brian,,,M5531,$560,0
 8/3,Yarbro Farms- Dukedom,Travis East,Power unit shutting down on auto reverse,ST0443,https://maps.app.goo.gl/v7bjmEJs7ZzYwMhq7?g_st=ic,Hunter,,,M5537,$563,0
 8/5/2026,Bradley Jones,9 locations,Install 9 Commander VP units,ST0444,,Rob,,See Brad about billing,M5771,"$2,000",0
-8/5,Bart Hunt,10  locations (With williams added in NOvember),Install 9 Commander VP units,ST0445,,Rob,,See Justin about billing,M5883,,1
+8/5,Bart Hunt,10  locations (With williams added in NOvember),Install 9 Commander VP units,ST0445,,Rob,,See Justin about billing,M5883,,0
 8/5,T & H,8 locations,Install 8 Commander VP Units,ST0446,,Dylan,,See Justin about billing,M5711,$800,0
 8/5,McDaniel Farms,2 locations,Install 2 Commander VP Units,ST0447,,Dylan,,See Justin about billing,M5619,$500,0
 8/5,Jake Hinson,3 locations,Install 3 Commander VP Units,ST0448,,Dylan,,,M5802,$750,0
@@ -482,7 +483,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 8/12,Joe don house,Rushing Reinke,End gun crash,ST0489,https://maps.app.goo.gl/DqvzCbiizApewgoi6?g_st=ic,Brian/Hunter,,,M5613,"$2,480",0
 8/12,Joe don house,Rushing t&l,Pivot will not move,ST0490,https://maps.app.goo.gl/vACPQx4L6AGrKoQo6?g_st=ic,Hunter,,,M5589,$245,0
 8/12,John Cloar,Pioneer,Safety fault,ST0491,,Justin,,,M5577,"$1,248",0
-8/12,Phillips Planting Co,"Phillips Rd, MS",Install new sprinkler package,ST0492,,Build crew,,Order#15162683,M5663,,1
+8/12,Phillips Planting Co,"Phillips Rd, MS",Install new sprinkler package,ST0492,,Build crew,,Order#15162683,M5663,,0
 8/12,Holt Tapp,Cell Tower,Endgun not Ocillating,ST0493,,Clemente,,,M5578,$245,0
 8/12,Roy Dillard,Upper bottoms zimmatic,The engine is shutting off intermittently unplugged pivot and well and it is still shutting off,ST0494,,Brian,,,M5588,$567,0
 8/12,Mid-South Family Farm,Pivot 66,Flush overhang,ST0495,,Rob,,,M5572,$380,0
@@ -514,7 +515,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 8/16,Kevin Earnheart,Jordan Farm,Power unit won't try to start,ST0521,https://maps.app.goo.gl/yE6rXKW4Pg8boUsC8?g_st=ic,Rob/John,,,M5657,"$1,431",0
 8/16,Latitude 35,Half circle,Bad leak at tower,ST0522,,Justin / Gabby,,,M5608,$782,0
 8/16,Bob Page,Miss Kelley Front,Blowing fuse at pole transformer,ST0523,https://maps.app.goo.gl/K79eyLGnyqeyg9dB9?g_st=ic,Rob,,Line fuse is tripped,M5694,$380,0
-8/16,Austin Gregory,Shop Pivot,Blowing water from under OH,ST0524,https://maps.app.goo.gl/4cFWYMiMxFHwRreC7?g_st=ic,Brian,,,,,1
+8/16,Austin Gregory,Shop Pivot,Blowing water from under OH,ST0524,https://maps.app.goo.gl/4cFWYMiMxFHwRreC7?g_st=ic,Brian,,,,,0
 8/16,Austin Gregory,Shop pivot,No EG,ST0525,https://maps.app.goo.gl/4cFWYMiMxFHwRreC7?g_st=ic,Hunter,,,M5611,$515,0
 8/17,Matt Latham Farms,307 Bottom TL,Pivot won't move,ST0526,https://maps.app.goo.gl/uxqAJBBMCYr5HKrz6,Hunter,,,M5600,$313,0
 8/17,Matt Latham Farms,307 Bottom TL,Panel Upgrade on TL to IconX,ST0527,https://maps.app.goo.gl/uxqAJBBMCYr5HKrz6,,Hunter,Bill with ST0658,,,0
@@ -531,15 +532,15 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 8/19,Holt Tapp,Cell Tower,Gas engine running hot,ST0538,,John / Rob,,,M5658,$380,0
 8/19,Kevin Earnheart,Tigrett,"Replace discharge head. 6"" National",ST0539,https://maps.app.goo.gl/uPiQrcfR4uuQtLQL9?g_st=ic,Joe/ Dylan,,Needs to be ordered,,,0
 8/20,Mid South Family Farms,53-2,Alignment fault,ST0540,,Rob/John,,,M5639,"$1,382",0
-8/20,Chuck Korando,Misc,Custom bury 3 runs of 8 inch PIP in mid October.,ST0541,,Justin,,Turned in footage and service ticket to Randell,,,1
+8/20,Chuck Korando,Misc,Custom bury 3 runs of 8 inch PIP in mid October.,ST0541,,Justin,,Turned in footage and service ticket to Randell,,,0
 8/20,Tosh Farms,Uddy,Replace gear head(they have lift),ST0542,https://maps.app.goo.gl/s5JddRsw4Cg2rAGh8?g_st=ic,Brian,,generator won't start ecu problem PE4045L201703,M5624,"$4,500",0
 8/21,Memphis AgriCenter,Pre6000,Crash repair,ST0543,,"Victor,Gabby",,,M5636,"$15,500",0
 8/21,McDaniel,Montesi,Overhang crash,ST0544,,"Rob,Gabby,Joe",,,M5695,$515,0
-8/21,American Irrigation,Mississippi,Disassemble 5 tower pivot and bring to TN,ST0545,https://maps.app.goo.gl/gfCw5agXSyLf3dN76?g_st=ic,Build crew,,INTERNAL CHARGE/ HOW DO WE INVOICE?,,,1
+8/21,American Irrigation,Mississippi,Disassemble 5 tower pivot and bring to TN,ST0545,https://maps.app.goo.gl/gfCw5agXSyLf3dN76?g_st=ic,Build crew,,INTERNAL CHARGE/ HOW DO WE INVOICE?,,,0
 8/21,Hendrix,Hardester Reinke,Endgun wont come on or valve wont open. Parked at road. Clean OH,ST0546,,John / Rob,,,M5637,$819,0
 8/23,Holt Tapp,Cell tower well,Gas Engine missing or not getting fuel,ST0547,,Rob/john,,,M5630,"$1,078",0
 8/24,Agrarian LLC,240 farm,No power,ST0548,https://maps.app.goo.gl/3En8aWzh29YLdH7a6?g_st=ic,Hunter,,Combo 5305,M5678,$399,0
-8/24,Arrow Farms,Popcorn,Bad Generator,ST0549,https://maps.app.goo.gl/MahWsEjL5YVvf42U7?g_st=ac,Brian/Hunter,,Grower has another generator at his shop to swap out,,,1
+8/24,Arrow Farms,Popcorn,Bad Generator,ST0549,https://maps.app.goo.gl/MahWsEjL5YVvf42U7?g_st=ac,Brian/Hunter,,Grower has another generator at his shop to swap out,,,0
 8/24,Arrow Farms,ColtHarp South Half Circle,Soft Start issues,ST0550,https://maps.app.goo.gl/NhNXgZzLTPoETiDN7?g_st=ac,,,Wait til harvest,,,0
 8/24,Arrow Farms,Forrest Front,Position Sensor fault,ST0551,https://maps.app.goo.gl/D41UDT9P3GRzPZ487?g_st=ac,,,Wait til harvest,,,0
 8/24,Sullivan Farms GP,Forbes Back pivot,Endgun not flapping.  Will have it stopped to get to Tuesday morning,ST0552,,Justin/Victor,,,M5671,"$1,559",0
@@ -591,7 +592,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 9/8,Brent Croom,Finch Reinke,Out of alignment,ST0598,,Dylan,,,M5708,$920,0
 9/8,Yarbro Farms,Travis West,Pivor keeps shutting down,ST0599,https://maps.app.goo.gl/BcyDeDnE9jeQT6m99?g_st=ac,Hunter,,,,,0
 9/8,Brian Garner,Shafter rd north,Endgun not working,ST0600,https://maps.app.goo.gl/jK4WJBARoMHkb8GX6?g_st=ic,Hunter,,,M5703,$641,0
-9/8,Jon Barnes,Yankee Barr,"Additional work for project including pipe fitting, pipe burial, Gabion Stone, diesel",ST0601,,Justin will invoice,,Questions on billing,M5707,,1
+9/8,Jon Barnes,Yankee Barr,"Additional work for project including pipe fitting, pipe burial, Gabion Stone, diesel",ST0601,,Justin will invoice,,Questions on billing,M5707,,0
 9/9,Joe Don House,Lake County valley,Pivot will not come on/ making hummin noise,ST0602,https://maps.app.goo.gl/XaQEfcxBAo976x7S9?g_st=ic,John,,,M5706,$515,0
 9/10,Greg Ferguson,Trimble valley,Needs new agsense battery for sure possible other issue with ag sense,ST0603,https://maps.app.goo.gl/9GiZd8BoLmXkJzdc6?g_st=ic,Dylan,,,M5712,$275,0
 9/10,Waterfield,Shop,Tower 2 only moves o e direction,ST0604,https://maps.app.goo.gl/sNyQWz5DtGYyAizm9?g_st=ic,Dylan,,,M5713,$396,0
@@ -609,11 +610,11 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 9/21,Skip Baskin,Gainsville Lane,"NEW PIVOT INSTALLATION - Concrete, build, electrical, well",ST0616,,,,,M5797,"$86,292",0
 9/23,Waterfield,Jim Bo Davis,Alignment fault,ST0617,https://maps.app.goo.gl/asM9tgHrSSuecLaC6?g_st=ic,Brian,,,M5738,$463,0
 9/23,Michael Tapp,Home 5000,Alignment fault,ST0618,https://maps.app.goo.gl/phs8Aq72hFFbAuKm7?g_st=ic,Rob,,,M5735,$951,0
-9/24,Johnny Sims,2 wells,Packing installation,ST0619,,Joe,,,,,1
-9/24,Jon Barnes/WARRANTY,Well 2,Powerunit won't crank,ST0620,,Rob or John,,WARRANTY FPT ENGINE,M5818,,1
+9/24,Johnny Sims,2 wells,Packing installation,ST0619,,Joe,,,,,0
+9/24,Jon Barnes/WARRANTY,Well 2,Powerunit won't crank,ST0620,,Rob or John,,WARRANTY FPT ENGINE,M5818,,0
 9/24,Will Harbin,Scarborough loop,Put hose back on Walking Gun,ST0621,,John,,,M5773,$968,0
 9/28,Albright farms,"Granny's, shop",Pull all moisture probs,ST0622,,Dylan,,,M5768,$380,0
-9/28,J& S Migrators,Obion Duck Hole,Cut in valves to the existing piping,ST0623,,Brian,,,M5801,,1
+9/28,J& S Migrators,Obion Duck Hole,Cut in valves to the existing piping,ST0623,,Brian,,,M5801,,0
 9/28,David Cunningham,Widow Wilson,Safety fault,ST0624,https://maps.app.goo.gl/iKVHWCJgMr2QaX168?g_st=ic,Rob/Dylan,,,M5774,"$1,129",0
 9/29,Brent Griffin,Shop,Pivot will not move,ST0625,https://maps.app.goo.gl/5xLuzHYvvYjGUhkQ9,,,,,,0
 9/29,Southern Pride Sod,shop,Last Riser Blew Out,ST0626,https://maps.app.goo.gl/r1gD1aAfiDjmN9zA9,,,,M5751,$898,0
@@ -624,25 +625,25 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 10/1,Scott Lowe,Jeremy Hopper shop pivot,Cut in tee and 2 butterfly valves with special fittings.,ST0631,https://maps.app.goo.gl/59ThNoLPjVo3v3XM9?g_st=ic,Justin /Rob,,,,,0
 10/1,Kevin Basham,Reelfoot duck hole,"Expenses for well drilling, pump, pipe burial, misc",ST0632,,Justin,,,M5763,"$31,821",0
 10/4,Beckman Farms -IL,Small grain bins,Transformer has a bad side,ST0633,https://maps.app.goo.gl/yVzKxWp37wsHsh2L7?g_st=ic,Hunter,,,M5865,"$6,869",0
-10/5,Wade Davis,Buffalo River - Bluff Duck Pond,"Install Cornell pump on river - concrete, pipe burial on bluff, wire installation",ST0634,https://maps.app.goo.gl/oTdhX8fyCWA6Q1f96?g_st=ic,John/Dylan,,,M5831,,1
+10/5,Wade Davis,Buffalo River - Bluff Duck Pond,"Install Cornell pump on river - concrete, pipe burial on bluff, wire installation",ST0634,https://maps.app.goo.gl/oTdhX8fyCWA6Q1f96?g_st=ic,John/Dylan,,,M5831,,0
 10/5,Albright,Ms Sally - old Troy Hwy,Pivot won't move.,ST0635,https://maps.app.goo.gl/BHZv1x5ePdbsiJLd8?g_st=ic,Brian,,,M5759,$277,0
 10/5,John Cloar,Pioneer road,Put in riser and clean up underground pipe connection to duck hole.,ST0636,,Justin and Victor,,,M5844,"$3,892",0
 10/6,Tosh,Eudy,Lowing 5 amp fuses in valley panel,ST0637,https://maps.app.goo.gl/F4JVBwxLnTJZkzqb7?g_st=ic,Rob/Hunter,,168049,M5769,"$1,096",0
-10/6,Doug Swaggerty,Stults Farm,Electrical retro,ST0638,https://maps.app.goo.gl/UYq1toP9dfydi9RZ8?g_st=ic,Hunter,,,,,1
+10/6,Doug Swaggerty,Stults Farm,Electrical retro,ST0638,https://maps.app.goo.gl/UYq1toP9dfydi9RZ8?g_st=ic,Hunter,,,,,0
 10/6,Tosh Farms,Jones,Tower 2 doesn't stop moving,ST0639,https://maps.app.goo.gl/eNJsqNemUxds9sE68?g_st=ac,Hunter,,168048,M5767,"$1,727",0
 10/6,Hancock Farms,Beelerton TL,Tank showing 0 hydraulic pressure,ST0640,https://maps.app.goo.gl/o7YcYUaGkdp6npvu7?g_st=ac,Hunter,,,M5761,,0
 10/7,Chuck Korando,"Jacob, IL",Trench in 8 inch pipelines to duck holes (labor only - already sold materials),ST0641,,Joe or Dylan/Gabby,,,M5850,"$13,343",0
 10/7,David Keefe,Wynnburg,Power at pivot point but panel will only click. Maybe alinement problem center drive or contactor,ST0642,https://maps.app.goo.gl/m1zB1De7992rQeCB9,Rob,,,M5781,$538,0
 10/7,Walter Goodman Farms,Tiptonville,Bring generator to move pivot that has to have vfd replaced,ST0643,https://maps.app.goo.gl/qoSapxPdgZkrHC8m8?g_st=ic,Bryan,,,M5766,$448,0
-10/9/2026,Billy Hanks,Stafford Store RD (Trezvenat),Reinke Pivot look at damage from collision. Fix needs tower top and long tower brace.,ST0644,"(36.0759115, -88.6790971)",Victor and Brad,,,M5884,,1
+10/9/2026,Billy Hanks,Stafford Store RD (Trezvenat),Reinke Pivot look at damage from collision. Fix needs tower top and long tower brace.,ST0644,"(36.0759115, -88.6790971)",Victor and Brad,,,M5884,,0
 10/9,T and H Farms,Multi,Winterization all pivots,ST0645,,Dylan,,All winterizations done- need to return to two different pivots to replace wheel gear,M5872,"$1,920",0
 10/12/26,Amberg Farms,Mulit,Winterization all pivots,ST0646,,Brian,,,M5871,"$1,960",0
 10/12,Board Farms,Pit Farm,Blown fuse,ST0647,https://maps.app.goo.gl/jJM8UAbRupd9CSf37?g_st=ic,Hunter/Dylan,,Return to replace SRB,M5860,"$1,539",0
-10/ 12,Will Harbin,Scarbough loop (James Farm),Winterization both pivots,ST0648,https://maps.app.goo.gl/JMe61AGZEkP34uiA8,Dylan,,,,,1
+10/ 12,Will Harbin,Scarbough loop (James Farm),Winterization both pivots,ST0648,https://maps.app.goo.gl/JMe61AGZEkP34uiA8,Dylan,,,,,0
 10/12,John Wilks,Tumbling Creek Pivot,Trying to plant wheat pivot keeps blowing fuses,ST0649,"(36.2203176, -88.5473397)",John,,,M5803,"$1,173",0
-10/14,Kenny Stewart,Multi,Winterize all pivots.  Clean out gearbox vents.,ST0650,,Dylan,,,,,1
+10/14,Kenny Stewart,Multi,Winterize all pivots.  Clean out gearbox vents.,ST0650,,Dylan,,,,,0
 10/15,M&R Farms,Cypress,Winterize pivot and Replace overhang gasket,ST0651,https://maps.app.goo.gl/HJQic5s4LuZYoicL9,Build Crew and John,,,,,0
-10/15,M&R Farms,Rust Rd,Winterize pivot,ST0652,https://maps.app.goo.gl/GzzT5XJ2VG1gpH9B8,John,,,,,1
+10/15,M&R Farms,Rust Rd,Winterize pivot,ST0652,https://maps.app.goo.gl/GzzT5XJ2VG1gpH9B8,John,,,,,0
 10/15,Coates,All pivots (6),Winterize.  Be sure and clean out gearbox vents.,ST0653,,,,,,,0
 10/17,Chuck Korando,Elec Duck Well,Pump won't come on,ST0654,,Hunter,,Need to order contactor,M5867,"$1,006",0
 10/18,Amberg farms,311 Reinke,Replace riser pipe and gaskets/ fix leak,ST0655,https://maps.app.goo.gl/LHE58377AtM4usGx8?g_st=ic,,,,,,0
@@ -653,7 +654,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 10/20,McGuire Farms,Ponderosa (Duck Farm),"New pivot, well, power unit, pipelines project",ST0660,https://maps.app.goo.gl/QbnojBLLYwesY9Xr5?g_st=ic,,,,M5824,"$26,885",0
 10/20,Mike Sanders,All 3 Valley Pivots,Fall Service Package,ST0661,,,,,,,0
 10/20,Mike Sanders,Snead Pivot,Riser Is Damaged On Pivot End,ST0662,https://maps.app.goo.gl/Edf3xc67joD31FeJ6,,,,,,0
-10/21,Jon Barnes,All WELLS,"Inspect power units, wells, called Roberts-Gibson to top off fuel tanks",ST0663,,ROB,,,M5847,,1
+10/21,Jon Barnes,All WELLS,"Inspect power units, wells, called Roberts-Gibson to top off fuel tanks",ST0663,,ROB,,,M5847,,0
 10/21,Lee Perkins,Island Rd /Tree Farm,Install 4 High Clearance Kits,ST0664,,Build crew,"$15,726.04",,,,0
 10/21,Tommy Surber,Ward West,Pivot won't walk. No display.,ST0665,,John,,,M5822,"$1,768",0
 10/22,Joe don house,New markem valley,Cutting beans and the pivot will. Not move,ST0666,https://maps.app.goo.gl/WUc4BEWYD7QpDoFc8?g_st=ic,Hunter,,,M5826,,0
@@ -662,7 +663,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 10/22,Austin Gregory,Shop Valley,Flats,ST0669,,Brian,,,M5821,"$2,361",0
 10/22,Ronnie Johns,All pivots,Fall Service Package,ST0670,,,,,,,0
 10/22,Grisham Farms,All pivots,Fall Service Package,ST0671,,,,,M5868,"$1,760",0
-10/22,Willow Bend Hunt Club - Bub Edwards,Flood well with newest pump,Smoke came out at startup,ST0672,,Joe / Rich,,,,,1
+10/22,Willow Bend Hunt Club - Bub Edwards,Flood well with newest pump,Smoke came out at startup,ST0672,,Joe / Rich,,,,,0
 10/23,Powers farm,Cheatham auger,Motor will not come on,ST0673,,Hunter/jason,,,M5806,$674,0
 10/23,Waterfield,Milk Barn,Replace bent overhang pipe,ST0674,,Gabby and Saul,,,M5838,"$2,681",0
 10/26,Randal Tapp,Garnett Rd,Replace bent OH pipe with 18 ft-4in (order 45 ft oh cables),ST0675,,Build crew,,,M5845,"$4,119",0
@@ -674,7 +675,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 10/27,Eric Partee,All pivots,Fall service,ST0681,,,,,,,0
 10/27,Verell,Sawmill rd,Crash repair,ST0682,,Build Crew,,,M5859,"$15,861",0
 10/27,J&S Migrators,Phillipy,Power unit PTO hub replace,ST0683,https://maps.app.goo.gl/YVHFAXjpE72E3Sou7?g_st=ic,Brian,,hub is off,M5823,$448,0
-10/28,Brogden well,Hacksaw ridge,"Cross pipe and valves, also pipe for poly pipe",ST0684,,Joe,,,,,1
+10/28,Brogden well,Hacksaw ridge,"Cross pipe and valves, also pipe for poly pipe",ST0684,,Joe,,,,,0
 10/30,Goodman farms,Campbell brown,Generator will not run need to take one down there to move pivot out of way they cutting beans,ST0685,https://maps.app.goo.gl/eYogE8h1teawsuHZ7?g_st=i&utm_campaign=ac-im,Brian,,I think Brian went.  Not in green?,,,0
 10/29,Sullivan Farms GP,All pivots (14),Winterize and Inspect all pivots,ST0686,,,,,,,0
 10/29,John Sydney Sullivan Jr,4 pivots in Mississippi,Winterize and Inspect,ST0687,,,,,,,0
@@ -698,9 +699,9 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/4,Latitude 35,Both pivots,Winterize and Inspect,ST0705,,John/Rob,,,,,0
 11/04,J&S Migrators,Philippy East,Power unit will not run without holding Murphy,ST0706,,Rob,,,M5856,$448,0
 11/4,Bart goodman farms,Shop,Motor and generator will not run,ST0707,https://maps.app.goo.gl/xMZUDeNC6nw1CCR26?g_st=ic,Hunter,,,M5842,$380,0
-11/5,Doug Swaggerty,,Generator shutting down on low oil pressure,ST0708,,Rich,,,,,1
+11/5,Doug Swaggerty,,Generator shutting down on low oil pressure,ST0708,,Rich,,,,,0
 11/5,Phillips Planting Co,,"Relocate used pivot and build back, new sprinklers, concrete pad, maybe well",ST0709,,Build Crew,,,,,0
-11/6,Jordan East,Cabin,Winterize all Pivots,ST0710,https://maps.app.goo.gl/mcrrSAkLeUStKKSZ8,John,,,,,1
+11/6,Jordan East,Cabin,Winterize all Pivots,ST0710,https://maps.app.goo.gl/mcrrSAkLeUStKKSZ8,John,,,,,0
 11/7,Brent Baier,Behind David's,75hp well motor replace,ST0711,,Jose/Hunter,,,M5862,$627,0
 10/8,GRIGGS FARMS,,New powerunit and trailer,ST0712,,,,,M5858,"$19,700",0
 10/10,Matt Abernathy,Miston,Short Pipe Burial,ST0713,,Brad/Dylan,,,M5857,"$3,855",0
@@ -709,7 +710,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/9,T and H Farms,Milton Dick,Replace wheel gear 1 tower right,ST0716,,Dylan,,,,,0
 11/9,Verell,Carter back pivot,Pull turbine well to inspect and replace/repair if needed.,ST0717,https://maps.app.goo.gl/6BZUCg1dxoWfNSeBA?g_st=ic,Joe,,,,,0
 11/10,John Moore,Shop,WInterize and inspect,ST0718,https://maps.app.goo.gl/hmN51kuDeqyoPqLi9?g_st=ic,,,,,,0
-11/10,Will Dement,Nixon Creek,Inspect and treat 2 wells with acid,ST0719,,Joe,,,,,1
+11/10,Will Dement,Nixon Creek,Inspect and treat 2 wells with acid,ST0719,,Joe,,,,,0
 11/10,Lee Perkins,All Pivots (4 pivots on AgSense list),WInterize all pivots and flush overhangs,ST0720,,Randell,,$30 per tower plus $250 per overhang for flush out.,,,0
 11/10,Lee Perkins,Island Road,Wires pulled out at collector ring where pivot now makes full circle,ST0721,https://maps.app.goo.gl/CsSdVYbu5Mff8USdA?g_st=ic,,,,,,0
 11/10,Jon Barnes,Well 3,Install 10 inch  valves and tee and extend pipeline into slough,ST0722,,,,Need 10 inch TEE and J's,,,0
@@ -725,26 +726,28 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/14,TN Tractor/Jimmy Seals,Troy,Install high clearance kits (waiting on a number from TN Tractor),ST0732,,Build Crew,,,,,0
 11/14,INTERNAL,Clarksdale,Dissassemble and haul 7 tower Model 8000 back to Brownsville,ST0733,,Build Crew,,,,,0
 11/14,Clint Diggs,Whitlock West,Bent truss rods and v-jacks where span was hit with grain cart. Get estimate prior to repair,ST0734,,Brad/Build Crew,,,,,0
-11/14,Jon Barnes,Big River Bend,Fuel all tanks,ST0735,,,,Robert's Gibson invoice,,,1
-11/16,Joe Beaird,All Pivots 5 pivots,Winterize,ST0736,,John and Dylan,,,,,1
-11/16,David Schuessler,millington,Service genarator D.U. duck hole,ST0737,35.2671 -89.8925,ROB,,,,,1
-11/16,Roy Dillard Farms,Upper bottom,Pivot will not run more than 10 minutes,ST0738,,Hunter,,,,,1
+11/14,Jon Barnes,Big River Bend,Fuel all tanks,ST0735,,,,Robert's Gibson invoice,,,0
+11/16,Joe Beaird,All Pivots 5 pivots,Winterize,ST0736,,John and Dylan,,,,,0
+11/16,David Schuessler,millington,Service genarator D.U. duck hole,ST0737,35.2671 -89.8925,ROB,,,,,0
+11/16,Roy Dillard Farms,Upper bottom,Pivot will not run more than 10 minutes,ST0738,,Hunter,,,,,0
 11/16,Hunter Faulkner,Hwy22A at Jones Rd,Locate depth on underground wire burial,ST0739,,John,,,,,0
 11/17,Bart Hunt,Williams (bought from Steve Lewis),Install 1 more Commander VP for labor only,ST0740,,"Rob,",,,,,0
 11/17,Bart Hunt,All pivots,winterize and inspect,ST0741,,John and Rob,,,,,0
 11/18,Jacob Davis,Duck Farm,Generator Rental,ST0742,https://maps.app.goo.gl/oMLBeAXkwCDt7z2TA?g_st=ic,Brian,,,,,0
 11/19,Todd Coppage,Duck hole farm,Well motor needs replaced he believes,ST0743,https://maps.app.goo.gl/jNYibp7xVmf3Sjkc6?g_st=ic,Joe,,Jason has pictures of the motor,,,0
 11/19,J&S Migrators,Phillipy East,Replace alternator. Ordered from Napa in Trenton,ST0744,,,,Customer picked up and installed themselves,,,0
-11/19,Baier Farms,All pivots,Fall Service,ST0745,,,,,,,0
-11/20,Smithson Farms,All pivots,Fall Service,ST0746,,,,,,,0
+11/19,Baier Farms,All pivots,Fall Service,ST0745,,Dylan,,,,,0
+11/20,Smithson Farms,All pivots,Fall Service,ST0746,,Dylan,,,,,0
 11/20,Skip Baskin,Gainesville Lane,Electrical and well installation (pivot already invoiced),ST0747,,,,,,,0
-11/20,Buck Creek Farm,Proctor Pump,"Replace shaft, impeller, 4 bearings.",ST0748,,Rob,,,,,1
+11/20,Buck Creek Farm,Proctor Pump,"Replace shaft, impeller, 4 bearings.",ST0748,,Rob,,,,,0
 11/20,Jack Finch,Railroad #1,Not shutting down at barricade,ST0749,,Rich,,,,,0
 11/20,Chris Grissom,Magic Valley,Winterize pivot,ST0750,"35.465561, -88.691384",Randell,,,,,0
 11/23,Cox Cattle Co.,Rogers Cemetary Road,200 amp service and trenching for new well,ST0751,,Hunter,,,,,0
-11/24,Earnheart,Behind Helena,Voltage dragging down.,ST0752,,Justin,,,,,1
+11/24,Earnheart,Behind Helena,Voltage dragging down.,ST0752,,Justin,,,,,0
 11/24,Chip Finley,Pond Creek,"PROJECT: Re-Pipe, sprinklers, new well pump, new elec service.",ST0753,,,,,,,0
 11/25,Bart Hunt,Williams Farm (Betty Robinson),Replace centerdrive and centerdrive power cord on tower 5,ST0754,,,,,,,0
 11/26,John Cloar,House,Electrical work to supply power to new pond well from his house shop building,ST0755,,Hunter,,,,,0
 11/26,Will Dement,House,Pipe burial from new well pump to pond with pond fill switch/eye,ST0756,,,,,,,0
 11/28,Jeremy Hopper,Shop,VFD error. Trying to pump duck water.,ST0757,,Rob,,,,,0
+11/29,Matt Smith,All Pivots,Fall Service,ST0758,,Dylan,,,,,0
+11/29,Aubrey Perkins,BDK,Fall Service,ST0759,,Dylan,,,,,0

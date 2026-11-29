@@ -5,6 +5,7 @@
  * - create site assets (pivots) from SITE NAME + GOOGLE PIN LOCATION
  * - create work orders (tickets) from each service order row
  * - assign TECH. column names onto matching imported staff (lead + helpers)
+ * - copy INV AMT onto ticket invoiceAmount when present
  * Closed / COMPLETED only when INVOICE # is present on the Google Sheet row.
  * Green highlighting is ignored (not closed).
  *
@@ -569,7 +570,8 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row,
     status,
     priority: "NORMAL",
     invoiceNumber: row.invoiceNumber || null,
-    invoiceAmount: closed ? row.invoiceAmount ?? 0 : null,
+    // Sheet INV AMT → ticket invoiced amount (optional; keep null when blank).
+    invoiceAmount: row.invoiceAmount,
     scheduledAt: when,
     closedAt: closed ? when : null,
     createdAt: when,
@@ -648,6 +650,7 @@ async function main() {
     ticketsUpdated: 0,
     ticketsClosed: 0,
     ticketsAssigned: 0,
+    amountsSet: 0,
     techUnresolved: 0,
     skipped: 0,
   };
@@ -687,6 +690,7 @@ async function main() {
 
       const assignment = resolveTechAssignment(row.tech, techDirectory);
       if (assignment.technicianId) stats.ticketsAssigned += 1;
+      if (row.invoiceAmount != null) stats.amountsSet += 1;
       for (const token of assignment.unresolved) {
         stats.techUnresolved += 1;
         unresolvedSamples.set(token, (unresolvedSamples.get(token) || 0) + 1);
@@ -723,7 +727,7 @@ async function main() {
   }
 
   console.log(
-    `Midsouth WO import on ${org.name}/${store.name}: customers+${stats.customersCreated}; farms+${stats.farmsCreated}; pivots+${stats.pivotsCreated}; tickets+${stats.ticketsCreated}/upd ${stats.ticketsUpdated}; assigned=${stats.ticketsAssigned}; closed=${stats.ticketsClosed}; unresolvedTech=${stats.techUnresolved}; skipped=${stats.skipped}; rows=${rows.length}`,
+    `Midsouth WO import on ${org.name}/${store.name}: customers+${stats.customersCreated}; farms+${stats.farmsCreated}; pivots+${stats.pivotsCreated}; tickets+${stats.ticketsCreated}/upd ${stats.ticketsUpdated}; assigned=${stats.ticketsAssigned}; amounts=${stats.amountsSet}; closed=${stats.ticketsClosed}; unresolvedTech=${stats.techUnresolved}; skipped=${stats.skipped}; rows=${rows.length}`,
   );
 }
 
