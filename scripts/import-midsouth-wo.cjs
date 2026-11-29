@@ -173,7 +173,6 @@ function readRows() {
       comments: get("comments"),
       invoiceNumber: normalizeInvoiceNumber(get("invoice_number")),
       invoiceAmount: parseMoney(get("invoice_amount")),
-      closedGreen: get("closed_green") === "1",
     });
   }
   return rows;
