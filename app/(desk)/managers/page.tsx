@@ -13,6 +13,8 @@ import { storedRevealVehicles } from "@/lib/reveal";
 import { loadOrgPlan, shopStaffCount } from "@/lib/org-plan";
 import { canAddUser, contactSalesUserMessage } from "@/lib/plans";
 import { ContactSalesNote } from "@/components/ContactSalesNote";
+import { ensureOrgRoleSchema, listOrgRoles, staffRoleSelectOptions } from "@/lib/org-roles";
+import { getRequestLocale } from "@/lib/user-locale";
 
 export default async function ManagersPage({
   searchParams,
@@ -24,10 +26,12 @@ export default async function ManagersPage({
   if (!canEditStaffMember(session.role, ROLES.MANAGER)) redirect("/dashboard");
   const query = await searchParams;
 
-  const [managers, stores, vehicles, plan, seatCount] = await Promise.all([
+  const locale = await getRequestLocale();
+  await ensureOrgRoleSchema();
+  const [managers, stores, vehicles, plan, seatCount, orgRoles] = await Promise.all([
     prisma.user.findMany({
       where: { organizationId: session.organizationId, role: ROLES.MANAGER },
-      include: { store: true },
+      include: { store: true, orgRole: true },
       orderBy: { name: "asc" },
     }),
     prisma.store.findMany({
@@ -38,10 +42,16 @@ export default async function ManagersPage({
     storedRevealVehicles(session.organizationId),
     loadOrgPlan(session.organizationId),
     shopStaffCount(session.organizationId),
+    listOrgRoles(session.organizationId, { activeOnly: true }),
   ]);
   const allowUser = plan ? canAddUser(plan.org, seatCount) : true;
   const showGps = plan?.entitlements.gpsEnabled ?? true;
-  const roleOptions = staffRolesAssignableBy(session.role);
+  const roleOptions = staffRoleSelectOptions({
+    actorRole: session.role,
+    assignableBaseRoles: staffRolesAssignableBy(session.role),
+    orgRoles,
+    locale,
+  });
   const canImport = canImportStaff(session.role);
   const canDelete = canDeleteRecords(session.role);
 

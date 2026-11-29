@@ -15,6 +15,8 @@ import { loadOrgPlan, shopStaffUsers } from "@/lib/org-plan";
 import { contactSalesUserMessage, resolveEntitlements } from "@/lib/plans";
 import { staffSeatBreakdown } from "@/lib/staff-seats";
 import { ContactSalesNote } from "@/components/ContactSalesNote";
+import { ensureOrgRoleSchema, listOrgRoles, staffRoleSelectOptions } from "@/lib/org-roles";
+import { getRequestLocale } from "@/lib/user-locale";
 
 export default async function TechniciansPage({
   searchParams,
@@ -27,24 +29,35 @@ export default async function TechniciansPage({
   const query = await searchParams;
   const canImport = canImportStaff(session.role);
   const canDelete = canDeleteRecords(session.role);
-  const roleOptions = staffRolesAssignableBy(session.role);
+  const locale = await getRequestLocale();
+  await ensureOrgRoleSchema();
 
-  const technicians = await prisma.user.findMany({
-    where: { organizationId: session.organizationId, role: ROLES.TECHNICIAN },
-    include: { tickets: { where: { status: { notIn: ["COMPLETED", "CANCELLED"] } } }, store: true },
-    orderBy: { name: "asc" },
-  });
-  const stores = await prisma.store.findMany({
-    where: { organizationId: session.organizationId },
-    orderBy: { name: "asc" },
-    select: { id: true, name: true },
-  });
-
-  const [vehicles, plan, seatUsers] = await Promise.all([
+  const [technicians, stores, vehicles, plan, seatUsers, orgRoles] = await Promise.all([
+    prisma.user.findMany({
+      where: { organizationId: session.organizationId, role: ROLES.TECHNICIAN },
+      include: {
+        tickets: { where: { status: { notIn: ["COMPLETED", "CANCELLED"] } } },
+        store: true,
+        orgRole: true,
+      },
+      orderBy: { name: "asc" },
+    }),
+    prisma.store.findMany({
+      where: { organizationId: session.organizationId },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
     storedRevealVehicles(session.organizationId),
     loadOrgPlan(session.organizationId),
     shopStaffUsers(session.organizationId),
+    listOrgRoles(session.organizationId, { activeOnly: true }),
   ]);
+  const roleOptions = staffRoleSelectOptions({
+    actorRole: session.role,
+    assignableBaseRoles: staffRolesAssignableBy(session.role),
+    orgRoles,
+    locale,
+  });
   const seats = staffSeatBreakdown(seatUsers);
   const maxUsers = plan ? resolveEntitlements(plan.org).maxUsers : null;
   const allowUser =

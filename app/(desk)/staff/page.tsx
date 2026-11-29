@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ROLES, canDeleteRecords, canEditStaffMember, canImportStaff, canManageShopStaff, staffRolesAssignableBy } from "@/lib/roles";
-import { roleLabel } from "@/lib/scope";
 import { createStaffAction, deleteStaffAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { DeleteButton } from "@/components/DeleteButton";
@@ -25,6 +24,12 @@ import { FREE_HELPERS_PER_LEAD, staffSeatBreakdown } from "@/lib/staff-seats";
 import { ContactSalesNote } from "@/components/ContactSalesNote";
 import { getRequestLocale } from "@/lib/user-locale";
 import { t } from "@/lib/i18n";
+import {
+  displayStaffRole,
+  ensureOrgRoleSchema,
+  listOrgRoles,
+  staffRoleSelectOptions,
+} from "@/lib/org-roles";
 
 export default async function StaffPage({
   searchParams,
@@ -35,16 +40,18 @@ export default async function StaffPage({
   if (!session) redirect("/login");
   if (!canManageShopStaff(session.role)) redirect("/dashboard");
   const query = await searchParams;
-  const roleOptions = staffRolesAssignableBy(session.role);
+  const assignableBaseRoles = staffRolesAssignableBy(session.role);
   const canImport = canImportStaff(session.role);
+  const locale = await getRequestLocale();
+  await ensureOrgRoleSchema();
 
-  const [staff, stores, vehicles, allSeatUsers, plan] = await Promise.all([
+  const [staff, stores, vehicles, allSeatUsers, plan, orgRoles] = await Promise.all([
     prisma.user.findMany({
       where: {
         organizationId: session.organizationId,
-        role: { in: roleOptions },
+        role: { in: assignableBaseRoles },
       },
-      include: { store: true },
+      include: { store: true, orgRole: true },
       orderBy: [{ role: "asc" }, { name: "asc" }],
     }),
     prisma.store.findMany({
@@ -55,7 +62,14 @@ export default async function StaffPage({
     storedRevealVehicles(session.organizationId),
     shopStaffUsers(session.organizationId),
     loadOrgPlan(session.organizationId),
+    listOrgRoles(session.organizationId, { activeOnly: true }),
   ]);
+  const roleOptions = staffRoleSelectOptions({
+    actorRole: session.role,
+    assignableBaseRoles,
+    orgRoles,
+    locale,
+  });
   const entitlements = plan?.entitlements;
   const includedSeats = entitlements?.includedUsers ?? PLAN.includedSeats;
   const seats = staffSeatBreakdown(allSeatUsers);
@@ -64,7 +78,6 @@ export default async function StaffPage({
   const maxUsers = plan ? resolveEntitlements(plan.org).maxUsers : null;
   const allowUser = maxUsers == null || billable < maxUsers || seats.freeHelpers < seats.freeAllowance;
   const showGps = entitlements?.gpsEnabled ?? true;
-  const locale = await getRequestLocale();
 
   const groups = [
     { role: ROLES.ADMIN, title: t(locale, "staff.admins") },
@@ -92,7 +105,11 @@ export default async function StaffPage({
           {session.role === ROLES.ADMIN
             ? "Add and edit company admins, managers, sales people, lead technicians, office/clerical, and technicians. Assign a default store so new work orders they open start at that shop."
             : "Add and edit managers, sales people, lead technicians, office/clerical, and technicians. Assign a default store so new work orders they open start at that shop."}{" "}
-          Customer logins stay on the Customers page.
+          Customer logins stay on the Customers page.{" "}
+          <Link href="/roles" className="font-medium text-emerald-800 hover:underline">
+            Create and edit custom roles
+          </Link>
+          .
         </p>
         <WelcomeMailNotice status={query.welcome} />
         {query.imported || query.updated || query.skipped ? (
@@ -118,7 +135,7 @@ export default async function StaffPage({
                           <p className="text-sm text-stone-600">
                             {person.email}
                             {person.phone ? ` · ${person.phone}` : ""}
-                            {` · ${roleLabel(person.role, locale)}`}
+                            {` · ${displayStaffRole(person, locale)}`}
                             {person.store ? ` · ${person.store.name}` : ""}
                           </p>
                         </div>
@@ -149,6 +166,10 @@ export default async function StaffPage({
           <Link href="/technicians" className="text-emerald-800 hover:underline">
             Technicians
           </Link>
+          {" · "}
+          <Link href="/roles" className="text-emerald-800 hover:underline">
+            Roles
+          </Link>
         </p>
       </div>
       <div className="lg:col-span-2">
@@ -166,9 +187,9 @@ export default async function StaffPage({
           <label className="block text-sm font-medium">
             Role
             <select name="role" defaultValue={ROLES.TECHNICIAN} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2">
-              {roleOptions.map((role) => (
-                <option key={role} value={role}>
-                  {roleLabel(role, locale)}
+              {roleOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
