@@ -4,8 +4,9 @@
  * - create customers (farmers) from CUSTOMER
  * - create site assets (pivots) from SITE NAME + GOOGLE PIN LOCATION
  * - create work orders (tickets) from each service order row
- * - green-highlighted sheet rows (closed_green=1) → COMPLETED
- * - invoice # present also → COMPLETED
+ * Closed / COMPLETED when:
+ * - INVOICE # is present on the Google Sheet row, or
+ * - the row is green-highlighted (closed_green=1)
  *
  * CSV: data/midsouth-wo.csv
  * Source sheet: https://docs.google.com/spreadsheets/d/1HWfIjPqARGR8UqUEtKlO5YZ_9_QyE6vjcSU4P4Fd3rM
@@ -137,6 +138,18 @@ function parseMoney(raw) {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Sheet INVOICE # → closed work order. Ignores blank / void / placeholder values. */
+function normalizeInvoiceNumber(raw) {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  if (/^(void|n\/?a|none|-|—|–)$/i.test(value)) return "";
+  return value;
+}
+
+function isClosedRow(row) {
+  return Boolean(row.invoiceNumber) || Boolean(row.closedGreen);
+}
+
 function readRows() {
   if (!fs.existsSync(CSV_PATH)) throw new Error(`Missing ${CSV_PATH}`);
   const table = parseCsv(fs.readFileSync(CSV_PATH, "utf8"));
@@ -159,7 +172,7 @@ function readRows() {
       tech: get("tech"),
       est: get("est"),
       comments: get("comments"),
-      invoiceNumber: get("invoice_number"),
+      invoiceNumber: normalizeInvoiceNumber(get("invoice_number")),
       invoiceAmount: parseMoney(get("invoice_amount")),
       closedGreen: get("closed_green") === "1",
     });
@@ -361,7 +374,8 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
   }
 
   const when = parseSheetDate(row.date);
-  const closed = Boolean(row.closedGreen) || Boolean(row.invoiceNumber);
+  // Any real INVOICE # (or green row) closes the work order in Ag Desk.
+  const closed = isClosedRow(row);
   const data = {
     farmerId: farmer.id,
     pivotId: pivot?.id ?? null,
@@ -482,7 +496,7 @@ async function main() {
       );
       if (result === "created") stats.ticketsCreated += 1;
       else stats.ticketsUpdated += 1;
-      if (row.closedGreen || row.invoiceNumber) stats.ticketsClosed += 1;
+      if (isClosedRow(row)) stats.ticketsClosed += 1;
     } catch (error) {
       stats.skipped += 1;
       console.error(
