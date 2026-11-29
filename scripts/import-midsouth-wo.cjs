@@ -4,7 +4,8 @@
  * - create customers (farmers) from CUSTOMER
  * - create site assets (pivots) from SITE NAME + GOOGLE PIN LOCATION
  * - create work orders (tickets) from each service order row
- * - invoice # present → COMPLETED
+ * - green-highlighted sheet rows (closed_green=1) → COMPLETED
+ * - invoice # present also → COMPLETED
  *
  * CSV: data/midsouth-wo.csv
  * Source sheet: https://docs.google.com/spreadsheets/d/1HWfIjPqARGR8UqUEtKlO5YZ_9_QyE6vjcSU4P4Fd3rM
@@ -160,6 +161,7 @@ function readRows() {
       comments: get("comments"),
       invoiceNumber: get("invoice_number"),
       invoiceAmount: parseMoney(get("invoice_amount")),
+      closedGreen: get("closed_green") === "1",
     });
   }
   return rows;
@@ -359,7 +361,7 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
   }
 
   const when = parseSheetDate(row.date);
-  const closed = Boolean(row.invoiceNumber);
+  const closed = Boolean(row.closedGreen) || Boolean(row.invoiceNumber);
   const data = {
     farmerId: farmer.id,
     pivotId: pivot?.id ?? null,
@@ -368,7 +370,9 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
     description: buildDescription(row),
     status: closed ? "COMPLETED" : "OPEN",
     priority: "NORMAL",
-    invoiceNumber: row.invoiceNumber || null,
+    invoiceNumber:
+      row.invoiceNumber ||
+      (row.closedGreen ? `GREEN-${row.orderNumber || row.date}` : null),
     invoiceAmount: closed ? row.invoiceAmount ?? 0 : row.invoiceAmount,
     scheduledAt: when,
     closedAt: closed ? when : null,
@@ -478,7 +482,7 @@ async function main() {
       );
       if (result === "created") stats.ticketsCreated += 1;
       else stats.ticketsUpdated += 1;
-      if (row.invoiceNumber) stats.ticketsClosed += 1;
+      if (row.closedGreen || row.invoiceNumber) stats.ticketsClosed += 1;
     } catch (error) {
       stats.skipped += 1;
       console.error(
