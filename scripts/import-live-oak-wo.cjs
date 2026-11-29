@@ -10,6 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 const { PrismaClient } = require("@prisma/client");
+const { createTechResolver } = require("./lib/service-log-techs.cjs");
 
 const prisma = new PrismaClient();
 const CSV_PATH = process.argv[2]
@@ -18,6 +19,7 @@ const CSV_PATH = process.argv[2]
 const STORE_NAME = "Live Oak";
 const DEFAULT_COORDS = { latitude: 30.2947, longitude: -82.9843 };
 const MAPS_CACHE = new Map();
+let techResolver = null;
 
 /** Same aliases as import-live-oak-pivots.cjs so WO customers merge cleanly. */
 const CUSTOMER_ALIASES = new Map([
@@ -316,6 +318,7 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
 
   const when = new Date(`${row.date}T12:00:00`);
   const closed = Boolean(row.invoiceNumber);
+  const tech = techResolver ? await techResolver.assignmentFromRaw(row.tech) : null;
   const data = {
     farmerId: farmer.id,
     pivotId: pivot?.id ?? null,
@@ -330,6 +333,11 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
     closedAt: closed ? when : null,
     createdAt: when,
   };
+  if (tech?.technicianId) {
+    data.technicianId = tech.technicianId;
+    data.helperTechnicianId = tech.helperTechnicianId;
+    data.helperTechnicianIds = tech.helperTechnicianIds;
+  }
 
   if (existing) {
     await prisma.ticket.update({
@@ -385,6 +393,13 @@ async function main() {
     }));
   if (!admin) throw new Error("No staff user to attach ticket updates.");
 
+  techResolver = createTechResolver(prisma, {
+    organizationId: org.id,
+    storeId: store.id,
+    storeName: STORE_NAME,
+  });
+  await techResolver.warm();
+
   const farmerCache = await loadFarmerCache(org.id);
   const stats = {
     customersCreated: 0,
@@ -436,8 +451,9 @@ async function main() {
     }
   }
 
+  const techStats = techResolver?.stats() || { created: 0, matched: 0 };
   console.log(
-    `Live Oak WO import on ${org.name}/${store.name}: customers+${stats.customersCreated}; farms+${stats.farmsCreated}; pivots+${stats.pivotsCreated}; tickets+${stats.ticketsCreated}/upd ${stats.ticketsUpdated}; closed=${stats.ticketsClosed}; skipped=${stats.skipped}; rows=${rows.length}`,
+    `Live Oak WO import on ${org.name}/${store.name}: customers+${stats.customersCreated}; farms+${stats.farmsCreated}; pivots+${stats.pivotsCreated}; tickets+${stats.ticketsCreated}/upd ${stats.ticketsUpdated}; closed=${stats.ticketsClosed}; skipped=${stats.skipped}; rows=${rows.length}; techs+${techStats.created}/match ${techStats.matched}`,
   );
 }
 

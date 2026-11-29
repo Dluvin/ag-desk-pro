@@ -10,6 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 const { PrismaClient } = require("@prisma/client");
+const { createTechResolver } = require("./lib/service-log-techs.cjs");
 
 const prisma = new PrismaClient();
 const CSV_PATH = process.argv[2]
@@ -18,6 +19,7 @@ const CSV_PATH = process.argv[2]
 const STORE_NAME = "Moultrie";
 const DEFAULT_COORDS = { latitude: 31.1799, longitude: -83.7888 };
 const MAPS_CACHE = new Map();
+let techResolver = null;
 
 function isAmericanIrrigationOrg(org) {
   return /americus|american irrigation|heartland|demo-irrigation/i.test(`${org.name} ${org.slug}`);
@@ -296,6 +298,7 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
 
   const when = new Date(`${row.date}T12:00:00`);
   const closed = Boolean(row.closedGreen);
+  const tech = techResolver ? await techResolver.assignmentFromRaw(row.tech) : null;
   const data = {
     farmerId: farmer.id,
     pivotId: pivot?.id ?? null,
@@ -310,6 +313,11 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
     closedAt: closed ? when : null,
     createdAt: when,
   };
+  if (tech?.technicianId) {
+    data.technicianId = tech.technicianId;
+    data.helperTechnicianId = tech.helperTechnicianId;
+    data.helperTechnicianIds = tech.helperTechnicianIds;
+  }
 
   if (existing) {
     await prisma.ticket.update({
@@ -365,6 +373,13 @@ async function main() {
     }));
   if (!admin) throw new Error("No staff user to attach ticket updates.");
 
+  techResolver = createTechResolver(prisma, {
+    organizationId: org.id,
+    storeId: store.id,
+    storeName: STORE_NAME,
+  });
+  await techResolver.warm();
+
   const farmerCache = await loadFarmerCache(org.id);
   const stats = {
     customersCreated: 0,
@@ -417,8 +432,9 @@ async function main() {
     }
   }
 
+  const techStats = techResolver?.stats() || { created: 0, matched: 0 };
   console.log(
-    `Moultrie WO import on ${org.name}/${store.name}: customers+${stats.customersCreated}; farms+${stats.farmsCreated}; pivots+${stats.pivotsCreated}; tickets+${stats.ticketsCreated}/upd ${stats.ticketsUpdated}; closed=${stats.ticketsClosed}; skipped=${stats.skipped}; rows=${rows.length}`,
+    `Moultrie WO import on ${org.name}/${store.name}: customers+${stats.customersCreated}; farms+${stats.farmsCreated}; pivots+${stats.pivotsCreated}; tickets+${stats.ticketsCreated}/upd ${stats.ticketsUpdated}; closed=${stats.ticketsClosed}; skipped=${stats.skipped}; rows=${rows.length}; techs+${techStats.created}/match ${techStats.matched}`,
   );
 }
 
