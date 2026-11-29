@@ -75,9 +75,8 @@ export function CatalogSourceImport({
                 Pulls Products and Services from the open QuickBooks company file into Ag Desk:
               </p>
               <ul className="list-disc space-y-1 pl-5 text-sm text-stone-600">
-                <li>Inventory / non-inventory → Parts</li>
-                <li>Service items → Labor</li>
-                <li>Other charge / fixed asset → Equipment</li>
+                <li>Inventory / non-inventory items → Parts</li>
+                <li>Service items → Labor and Equipment (both are Services in QuickBooks)</li>
               </ul>
               <p className="text-sm text-stone-700">
                 QuickBooks-sourced {kind}:{" "}

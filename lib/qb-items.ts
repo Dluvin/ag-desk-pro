@@ -32,7 +32,12 @@ export async function ensureQbItemSchema() {
   await schemaReady;
 }
 
-export type QbCatalogBucket = "part" | "labor" | "equipment" | "skip";
+/**
+ * QuickBooks Item list mapping for this shop:
+ * - Inventory / assembly / non-inventory → Parts
+ * - Service → Labor and Equipment (both are Service items in QB)
+ */
+export type QbCatalogBucket = "part" | "service" | "skip";
 
 export type QbSyncedItem = ImportedPart & {
   listId: string;
@@ -94,8 +99,8 @@ export function bucketForItemRet(tag: string): QbCatalogBucket {
   ) {
     return "skip";
   }
-  if (key === "service") return "labor";
-  if (key === "othercharge" || key === "fixedasset") return "equipment";
+  // Labor and equipment are both Service items on the QB item list.
+  if (key === "service") return "service";
   if (
     key === "inventory" ||
     key === "inventoryassembly" ||
@@ -104,6 +109,8 @@ export function bucketForItemRet(tag: string): QbCatalogBucket {
   ) {
     return "part";
   }
+  // Other charge / fixed asset stay out of parts; treat like billable services.
+  if (key === "othercharge" || key === "fixedasset") return "service";
   return "part";
 }
 
@@ -242,13 +249,15 @@ export function parseItemCatalogQuery(xml: string) {
 
 export async function saveQbCatalogPage(organizationId: string, rows: QbSyncedItem[]) {
   const parts = rows.filter((row) => row.bucket === "part" && row.active);
-  const labor = rows.filter((row) => row.bucket === "labor" && row.active);
-  const equipment = rows.filter((row) => row.bucket === "equipment" && row.active);
+  // Same QB Service items feed both labor and equipment catalogs.
+  const services = rows
+    .filter((row) => row.bucket === "service" && row.active)
+    .map((row) => ({ ...row, itemType: row.itemType || "Service" }));
 
   const [partStats, laborStats, equipmentStats] = await Promise.all([
     importCatalogPartBatch(organizationId, parts),
-    importCatalogLaborBatch(organizationId, labor),
-    importCatalogEquipmentBatch(organizationId, equipment),
+    importCatalogLaborBatch(organizationId, services),
+    importCatalogEquipmentBatch(organizationId, services),
   ]);
 
   return {
