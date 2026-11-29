@@ -1831,13 +1831,14 @@ export async function updateTicketAction(formData: FormData) {
   if (!TICKET_STATUSES.includes(status)) return { error: "Invalid status." };
 
   const invoiceNumber = formString(formData, "invoiceNumber");
-  const invoiceAmount = parseMoneyInput(formString(formData, "invoiceAmount"));
+  const invoiceAmountRaw = formString(formData, "invoiceAmount");
+  const invoiceAmount = parseMoneyInput(invoiceAmountRaw);
+  if (invoiceAmountRaw && invoiceAmount == null) {
+    return { error: "Enter a valid invoiced amount, or leave it blank." };
+  }
   if (requiresInvoice(status)) {
     if (!invoiceNumber) {
       return { error: "An invoice number is required before a work order can be closed." };
-    }
-    if (invoiceAmount == null) {
-      return { error: "An invoice amount is required before a work order can be closed." };
     }
     const clash = await prisma.ticket.findFirst({
       where: {
@@ -1878,7 +1879,12 @@ export async function updateTicketAction(formData: FormData) {
       helperTechnicianId: nextHelperIds[0] ?? null,
       helperTechnicianIds: serializeHelperTechnicianIds(nextHelperIds),
       invoiceNumber: invoiceNumber || ticket.invoiceNumber,
-      invoiceAmount: requiresInvoice(status) ? invoiceAmount : ticket.invoiceAmount,
+      // Invoiced amount is encouraged when finishing, but optional.
+      invoiceAmount: invoiceAmountRaw
+        ? invoiceAmount
+        : requiresInvoice(status)
+          ? null
+          : ticket.invoiceAmount,
       ...(formData.has("scheduledAt")
         ? { scheduledAt: parseDateTimeLocal(formString(formData, "scheduledAt")) }
         : {}),
@@ -1970,8 +1976,8 @@ export async function assignTicketAction(formData: FormData) {
   let nextStatus: string = TICKET_STATUSES.includes(status as TicketStatus) ? status : ticket.status;
   if (nextTech && nextStatus === "OPEN") nextStatus = "ASSIGNED";
   if (!nextTech && nextStatus === "ASSIGNED") nextStatus = "OPEN";
-  if (requiresInvoice(nextStatus) && (!ticket.invoiceNumber || ticket.invoiceAmount == null)) {
-    return { error: "Close this work order from the work order page and enter an invoice number and amount." };
+  if (requiresInvoice(nextStatus) && !ticket.invoiceNumber) {
+    return { error: "Close this work order from the work order page and enter an invoice number." };
   }
 
   const previousTech = ticket.technicianId;

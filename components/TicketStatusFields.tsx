@@ -48,15 +48,17 @@ export function TicketStatusFields({
           />
         </label>
         <label className="block text-sm font-medium">
-          {t("ticket.invoiceAmount")} {needsInvoice ? <span className="text-red-700">{t("ticket.requiredToClose")}</span> : null}
+          {t("ticket.invoiceAmount")}{" "}
+          {needsInvoice ? (
+            <span className="font-normal text-stone-500">{t("ticket.amountEncouraged")}</span>
+          ) : null}
           <input
             name="invoiceAmount"
             type="number"
             min="0"
             step="0.01"
             defaultValue={invoiceAmount != null ? invoiceAmount.toFixed(2) : ""}
-            required={needsInvoice}
-            placeholder="0.00"
+            placeholder={t("ticket.invoiceAmountPlaceholder")}
             className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2"
           />
         </label>
