@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
 import { requireSession } from "./auth";
 import {
-  ORG_ROLE_BASE_OPTIONS,
   canManageOrgRoles,
   ensureOrgRoleSchema,
   isOrgRoleBase,
@@ -136,5 +135,3 @@ export async function deleteOrgRoleAction(formData: FormData) {
   });
   redirect("/roles");
 }
-
-export { ORG_ROLE_BASE_OPTIONS };
