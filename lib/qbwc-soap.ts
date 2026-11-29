@@ -95,9 +95,17 @@ async function nextRequestXml(sessionId: string, organizationId: string, major: 
   }
 
   // Parts / labor / equipment catalog sync (Web Connector → live item list).
+  // Runs when queued from Ag Desk, mid-iterator, or never synced yet (so scheduled
+  // Update Selected is not an empty no-op the first time).
   if (qbOn || customersOn) {
     await ensureQbItemSchema();
-    const config = await prisma.qbwcConfig.findFirst({ where: { organizationId } });
+    let config = await prisma.qbwcConfig.findFirst({ where: { organizationId } });
+    if (config && !config.itemsSyncRequested && !config.itemsIteratorId && !config.itemsSyncedAt) {
+      config = await prisma.qbwcConfig.update({
+        where: { organizationId },
+        data: { itemsSyncRequested: true, lastError: null },
+      });
+    }
     if (config && (config.itemsSyncRequested || config.itemsIteratorId)) {
       await prisma.qbwcSession.update({
         where: { id: sessionId },
@@ -343,12 +351,32 @@ export async function handleQbwcSoap(xml: string, soapAction: string) {
       const remainingAfterCustomers = (await orgQbwcIsOn(session.organizationId))
         ? await queuedCount(session.organizationId)
         : 0;
-      // Prefer finishing a queued catalog sync before estimates.
+      // Prefer finishing a queued / first-time catalog sync before estimates.
       await ensureQbItemSchema();
-      const afterCustomers = await prisma.qbwcConfig.findFirst({
+      let afterCustomers = await prisma.qbwcConfig.findFirst({
         where: { organizationId: session.organizationId },
-        select: { itemsSyncRequested: true, itemsIteratorId: true },
+        select: {
+          itemsSyncRequested: true,
+          itemsIteratorId: true,
+          itemsSyncedAt: true,
+        },
       });
+      if (
+        afterCustomers &&
+        !afterCustomers.itemsSyncRequested &&
+        !afterCustomers.itemsIteratorId &&
+        !afterCustomers.itemsSyncedAt
+      ) {
+        afterCustomers = await prisma.qbwcConfig.update({
+          where: { organizationId: session.organizationId },
+          data: { itemsSyncRequested: true, lastError: null },
+          select: {
+            itemsSyncRequested: true,
+            itemsIteratorId: true,
+            itemsSyncedAt: true,
+          },
+        });
+      }
       if (afterCustomers?.itemsSyncRequested || afterCustomers?.itemsIteratorId) {
         return intResult("receiveResponseXML", 50);
       }

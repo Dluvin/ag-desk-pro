@@ -182,33 +182,21 @@ export function isCatalogItemQueryResponse(xml: string) {
 }
 
 export function itemCatalogQueryXml(iteratorId: string, major: string, minor: string) {
+  // Match the Web Connector's reported qbXML version (log showed 18.0).
   const maj = Number.parseInt(major, 10);
-  const version = !Number.isFinite(maj) || maj < 8 ? "13.0" : "13.0";
-  const includes = [
-    "ListID",
-    "Name",
-    "FullName",
-    "IsActive",
-    "ManufacturerPartNumber",
-    "BarCodeValue",
-    "SalesDesc",
-    "PurchaseDesc",
-    "SalesPrice",
-    "PurchaseCost",
-    "QuantityOnHand",
-    "SalesOrPurchase",
-    "SalesAndPurchase",
-  ]
-    .map((el) => `<IncludeRetElement>${el}</IncludeRetElement>`)
-    .join("\r\n");
+  const min = Number.parseInt(minor, 10);
+  const version =
+    !Number.isFinite(maj) || maj < 8
+      ? "13.0"
+      : `${maj}.${Number.isFinite(min) ? min : 0}`;
 
+  // Full Item*Ret (no IncludeRetElement) so Service SalesOrPurchase rates come through.
   const body = iteratorId
     ? `<ItemQueryRq requestID="catalog-items" iterator="Continue" iteratorID="${encodeXml(iteratorId)}"></ItemQueryRq>`
     : [
         `<ItemQueryRq requestID="catalog-items" iterator="Start">`,
-        `<MaxReturned>100</MaxReturned>`,
+        `<MaxReturned>50</MaxReturned>`,
         `<ActiveStatus>ActiveOnly</ActiveStatus>`,
-        includes,
         `</ItemQueryRq>`,
       ].join("\r\n");
 

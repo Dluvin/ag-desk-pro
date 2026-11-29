@@ -30,8 +30,9 @@ export function CatalogQbSyncPanel({
     <section>
       <h2 className="font-display text-xl">Sync from QuickBooks Desktop</h2>
       <p className="mt-2 text-sm text-stone-600">
-        Optional: pull the live item list through Web Connector. Inventory items become parts; Service items become
-        labor and equipment. You can still use the CSV import below.
+        Optional: pull the live item list through Web Connector. Inventory → parts; Service items → labor and
+        equipment. If this company has never synced items, the next AGDESKPRO Web Connector update will start
+        automatically. You can still use the CSV import below.
       </p>
       <div className="mt-3 space-y-3 rounded-xl border border-stone-200 bg-white p-4">
         <p className="text-sm text-stone-700">
@@ -54,7 +55,8 @@ export function CatalogQbSyncPanel({
               Queue live sync
             </button>
             <p className="mt-2 text-xs text-stone-500">
-              Then run <strong>Update Selected</strong> on AGDESKPRO in QuickBooks Web Connector.
+              Then run <strong>Update Selected</strong> on <span className="font-mono">AGDESKPRO</span> (not the
+              American Irrigation calendar app). An empty request in the log means nothing was queued yet.
             </p>
           </ActionForm>
         )}
