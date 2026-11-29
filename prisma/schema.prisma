@@ -88,6 +88,25 @@ model Organization {
   qbwcSessions        QbwcSession[]
   qbEstimateJobs      QbEstimateJob[]
   qbCustomers         QbCustomer[]
+  orgRoles            OrgRole[]
+}
+
+/** Dealership-defined staff role labels mapped onto built-in permission templates. */
+model OrgRole {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  baseRole       String
+  description    String?
+  active         Boolean      @default(true)
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  users          User[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, active])
 }
 
 model OrgOcrSample {
@@ -152,6 +171,8 @@ model User {
   passwordHash   String
   name           String
   role           String
+  orgRoleId      String?
+  orgRole        OrgRole?     @relation(fields: [orgRoleId], references: [id], onDelete: SetNull)
   phone          String?
   farmerId       String?
   farmer         Farmer?      @relation(fields: [farmerId], references: [id], onDelete: SetNull)

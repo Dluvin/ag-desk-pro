@@ -44,6 +44,7 @@ import { importCatalogPartBatch } from "./catalog-import";
 import { importCatalogLaborBatch } from "./labor-import";
 import { importCatalogEquipmentBatch } from "./equipment-import";
 import { parseStaffImport, isShopStaffRole } from "./staff-import";
+import { ensureOrgRoleSchema, resolveStaffRoleAssignment } from "./org-roles";
 import { closeOpenSiteVisits } from "./onsite";
 import { REVEAL_EU, REVEAL_US, clearRevealTokenCache, normalizeRevealAppId, syncRevealVehicles } from "./reveal";
 import { notifyFarmerRepairDone, notifyTicketSms } from "./ticket-sms";
@@ -796,12 +797,15 @@ export async function createStaffAction(formData: FormData) {
   const password = formString(formData, "password");
   const phone = formString(formData, "phone");
   const revealVehicleNumber = formString(formData, "revealVehicleNumber");
-  const role = formString(formData, "role");
+  const assignment = await resolveStaffRoleAssignment(
+    session.organizationId,
+    session.role,
+    formString(formData, "role"),
+  );
+  if ("error" in assignment) return { error: assignment.error };
+  const { role, orgRoleId } = assignment;
   if (!name || !email) return { error: "Name and email are required." };
   if (password && password.length < 8) return { error: "Password must be at least 8 characters, or leave it blank." };
-  if (!canEditStaffMember(session.role, role)) {
-    return { error: "You cannot add staff with that role." };
-  }
 
   const seat = await assertCanAddStaff(session.organizationId, 1, role);
   if ("error" in seat && seat.error) return { error: seat.error };
@@ -809,15 +813,20 @@ export async function createStaffAction(formData: FormData) {
   const { hash, hadPassword } = await hashNewUserPassword(password);
   let user;
   try {
+    await ensureOrgRoleSchema();
     user = await prisma.user.create({
       data: {
         organizationId: session.organizationId,
         name,
         email,
         role,
+        orgRoleId,
         passwordHash: hash,
         phone: phone || null,
-        revealVehicleNumber: role === ROLES.TECHNICIAN ? revealVehicleNumber || null : null,
+        revealVehicleNumber:
+          role === ROLES.TECHNICIAN || role === ROLES.TECH_LEAD
+            ? revealVehicleNumber || null
+            : null,
         storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
       },
     });
@@ -1096,14 +1105,18 @@ export async function updateStaffAction(formData: FormData) {
   const email = formString(formData, "email").toLowerCase();
   const password = formString(formData, "password");
   const phone = formString(formData, "phone");
-  const role = formString(formData, "role");
   const revealVehicleNumber = formString(formData, "revealVehicleNumber");
+  const assignment = await resolveStaffRoleAssignment(
+    session.organizationId,
+    session.role,
+    formString(formData, "role"),
+  );
+  if ("error" in assignment) return { error: assignment.error };
+  const { role, orgRoleId } = assignment;
   if (!name || !email) return { error: "Name and email are required." };
   if (password && password.length < 8) return { error: "New password must be at least 8 characters." };
-  if (!canEditStaffMember(session.role, role)) {
-    return { error: "You cannot assign that role." };
-  }
 
+  await ensureOrgRoleSchema();
   const user = await prisma.user.findFirst({
     where: { id: userId, organizationId: session.organizationId },
   });
@@ -1135,8 +1148,12 @@ export async function updateStaffAction(formData: FormData) {
       name,
       email,
       role,
+      orgRoleId,
       phone: phone || null,
-      revealVehicleNumber: role === ROLES.TECHNICIAN ? revealVehicleNumber || null : null,
+      revealVehicleNumber:
+        role === ROLES.TECHNICIAN || role === ROLES.TECH_LEAD
+          ? revealVehicleNumber || null
+          : null,
       storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
       ...(password ? { passwordHash: await bcrypt.hash(password, 10) } : {}),
     },
