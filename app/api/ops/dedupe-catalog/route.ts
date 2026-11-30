@@ -53,7 +53,20 @@ async function loadRows(organizationId: string, kind: CatalogKind): Promise<Cata
   return prisma.catalogEquipment.findMany({ where: { organizationId }, select });
 }
 
-async function analyzeKind(organizationId: string, kind: CatalogKind) {
+type DedupeScope = "non-qb" | "all";
+
+function pickKeep(group: CatalogRow[]) {
+  const ranked = [...group].sort((a, b) => {
+    const aQb = a.source === "QUICKBOOKS" ? 1 : 0;
+    const bQb = b.source === "QUICKBOOKS" ? 1 : 0;
+    if (aQb !== bQb) return bQb - aQb;
+    if (a.active !== b.active) return Number(b.active) - Number(a.active);
+    return a.name.localeCompare(b.name);
+  });
+  return ranked[0] ?? null;
+}
+
+async function analyzeKind(organizationId: string, kind: CatalogKind, scope: DedupeScope = "non-qb") {
   const rows = await loadRows(organizationId, kind);
 
   const bySku = new Map<string, CatalogRow[]>();
@@ -71,29 +84,43 @@ async function analyzeKind(organizationId: string, kind: CatalogKind) {
     quickbooks: number;
     other: number;
     keepId: string | null;
+    keepName: string | null;
     removeIds: string[];
     samples: Array<{ id: string; name: string; source: string; active: boolean }>;
   }> = [];
 
   let removable = 0;
+  let rawDupeGroups = 0;
   for (const [sku, group] of bySku) {
     if (group.length < 2) continue;
+    rawDupeGroups += 1;
     const qb = group.filter((row) => row.source === "QUICKBOOKS");
     const other = group.filter((row) => row.source !== "QUICKBOOKS");
-    // Only remove non-QB rows when a QuickBooks-synced item owns the SKU.
-    if (qb.length === 0 || other.length === 0) continue;
-    const keep =
-      qb.find((row) => row.active) ??
-      [...qb].sort((a, b) => a.name.localeCompare(b.name))[0] ??
-      null;
-    const removeIds = other.map((row) => row.id);
+
+    let keep: CatalogRow | null = null;
+    let removeIds: string[] = [];
+
+    if (scope === "non-qb") {
+      // Only remove non-QB rows when a QuickBooks-synced item owns the SKU.
+      if (qb.length === 0 || other.length === 0) continue;
+      keep = pickKeep(qb);
+      removeIds = other.map((row) => row.id);
+    } else {
+      // Collapse every duplicated SKU to a single kept row (prefer QB + active).
+      keep = pickKeep(group);
+      if (!keep) continue;
+      removeIds = group.filter((row) => row.id !== keep!.id).map((row) => row.id);
+    }
+
+    if (!keep || removeIds.length === 0) continue;
     removable += removeIds.length;
     duplicateSkus.push({
       sku: group[0]?.sku?.trim() || sku,
       total: group.length,
       quickbooks: qb.length,
       other: other.length,
-      keepId: keep?.id ?? null,
+      keepId: keep.id,
+      keepName: keep.name,
       removeIds,
       samples: group.slice(0, 8).map((row) => ({
         id: row.id,
@@ -104,13 +131,16 @@ async function analyzeKind(organizationId: string, kind: CatalogKind) {
     });
   }
 
-  duplicateSkus.sort((a, b) => b.other - a.other || a.sku.localeCompare(b.sku));
+  duplicateSkus.sort((a, b) => b.removeIds.length - a.removeIds.length || a.sku.localeCompare(b.sku));
 
   return {
     kind,
+    scope,
     totalRows: rows.length,
+    rawDupeGroups,
     skuGroupsWithDupes: duplicateSkus.length,
     removableNonQb: removable,
+    removable: removable,
     sourceCounts: {
       QUICKBOOKS: rows.filter((row) => row.source === "QUICKBOOKS").length,
       OTHER: rows.filter((row) => row.source !== "QUICKBOOKS").length,
@@ -119,8 +149,13 @@ async function analyzeKind(organizationId: string, kind: CatalogKind) {
   };
 }
 
-async function cleanupKind(organizationId: string, kind: CatalogKind, dryRun: boolean) {
-  const report = await analyzeKind(organizationId, kind);
+async function cleanupKind(
+  organizationId: string,
+  kind: CatalogKind,
+  dryRun: boolean,
+  scope: DedupeScope,
+) {
+  const report = await analyzeKind(organizationId, kind, scope);
   if (dryRun) return { ...report, deleted: 0, retargeted: 0, dryRun: true };
 
   let deleted = 0;
@@ -165,22 +200,30 @@ async function cleanupKind(organizationId: string, kind: CatalogKind, dryRun: bo
   return { ...report, deleted, retargeted, dryRun: false };
 }
 
+function parseScope(request: Request, body?: { scope?: string } | null): DedupeScope {
+  const fromUrl = new URL(request.url).searchParams.get("scope");
+  const raw = (fromUrl || body?.scope || "all").trim().toLowerCase();
+  return raw === "non-qb" ? "non-qb" : "all";
+}
+
 export async function GET(request: Request) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const org = await resolveOrg();
   if (!org) return NextResponse.json({ error: "Organization not found." }, { status: 404 });
+  const scope = parseScope(request);
 
   const [parts, labor, equipment] = await Promise.all([
-    analyzeKind(org.id, "part"),
-    analyzeKind(org.id, "labor"),
-    analyzeKind(org.id, "equipment"),
+    analyzeKind(org.id, "part", scope),
+    analyzeKind(org.id, "labor", scope),
+    analyzeKind(org.id, "equipment", scope),
   ]);
 
   return NextResponse.json({
     organization: org.name,
     slug: org.slug,
+    scope,
     parts: {
       ...parts,
       duplicateSkus: parts.duplicateSkus.slice(0, 40),
@@ -208,19 +251,21 @@ export async function POST(request: Request) {
 
   const url = new URL(request.url);
   const dryRun = url.searchParams.get("dryRun") === "1";
-  const body = (await request.json().catch(() => null)) as { dryRun?: boolean } | null;
+  const body = (await request.json().catch(() => null)) as { dryRun?: boolean; scope?: string } | null;
   const isDry = dryRun || Boolean(body?.dryRun);
+  const scope = parseScope(request, body);
 
   const [parts, labor, equipment] = await Promise.all([
-    cleanupKind(org.id, "part", isDry),
-    cleanupKind(org.id, "labor", isDry),
-    cleanupKind(org.id, "equipment", isDry),
+    cleanupKind(org.id, "part", isDry, scope),
+    cleanupKind(org.id, "labor", isDry, scope),
+    cleanupKind(org.id, "equipment", isDry, scope),
   ]);
 
   return NextResponse.json({
     organization: org.name,
     slug: org.slug,
     dryRun: isDry,
+    scope,
     summary: {
       partsDeleted: parts.deleted,
       laborDeleted: labor.deleted,
@@ -229,6 +274,9 @@ export async function POST(request: Request) {
       partSkuGroups: parts.skuGroupsWithDupes,
       laborSkuGroups: labor.skuGroupsWithDupes,
       equipmentSkuGroups: equipment.skuGroupsWithDupes,
+      partsRemovable: parts.removable,
+      laborRemovable: labor.removable,
+      equipmentRemovable: equipment.removable,
     },
     parts: { ...parts, duplicateSkus: parts.duplicateSkus.slice(0, 15) },
     labor: { ...labor, duplicateSkus: labor.duplicateSkus.slice(0, 10) },
