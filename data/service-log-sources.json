@@ -12,7 +12,7 @@
       "gid": 0,
       "importScript": "import-midsouth-wo.cjs",
       "csvName": "midsouth-wo-live.csv",
-      "notes": "AMERICAN IRRIGATION TENNESSEE SERVICE CALL LIST → Irrigation Sheet (gid=0). Targets Midsouth American Irrigation dealership."
+      "notes": "AMERICAN IRRIGATION TENNESSEE SERVICE CALL LIST → Irrigation Sheet (gid=0). Targets Midsouth American Irrigation dealership. Sync every 2 hours Mon–Fri 8am–6pm America/Chicago (see docs/midsouth-sheet-sync.md)."
     },
     {
       "store": "Moultrie",

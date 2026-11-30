@@ -2,11 +2,11 @@
  * Run store service-log imports from CSVs written under tmp/service-log-sync/.
  *
  * Expected files (from data/service-log-sources.json csvName):
- *   moultrie-wo-live.csv, live-oak-wo-live.csv, fitzgerald-wo-live.csv,
- *   unadilla-wo-live.csv, rbia-wo-live.csv
+ *   midsouth-wo-live.csv, moultrie-wo-live.csv, live-oak-wo-live.csv,
+ *   fitzgerald-wo-live.csv, unadilla-wo-live.csv, rbia-wo-live.csv
  *
  * Usage: node scripts/sync-service-logs.cjs
- * Optional: node scripts/sync-service-logs.cjs --store=Moultrie
+ * Optional: node scripts/sync-service-logs.cjs --store=Tennessee
  */
 const { spawnSync } = require("child_process");
 const fs = require("fs");

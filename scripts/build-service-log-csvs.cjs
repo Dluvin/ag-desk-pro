@@ -2,12 +2,16 @@
  * Convert raw sheet JSON dumps in tmp/service-log-sync/raw-*.json into import CSVs.
  *
  * Raw formats:
- *   raw-moultrie.json / raw-live-oak.json / raw-fitzgerald.json / raw-americus.json
+ *   raw-midsouth.json / raw-moultrie.json / raw-live-oak.json / raw-fitzgerald.json / raw-americus.json
  *     { values: string[][] }
  *   raw-unadilla.xlsx  (xlsx file) OR raw-unadilla.json { values: string[][] }
  */
 const fs = require("fs");
 const path = require("path");
+const {
+  buildRows: buildMidsouthRows,
+  writeCsv: writeMidsouthCsv,
+} = require("./build-midsouth-wo-csv.cjs");
 
 const ROOT = path.join(__dirname, "..");
 const SYNC_DIR = path.join(ROOT, "tmp", "service-log-sync");
@@ -319,8 +323,20 @@ function buildUnadillaValues(values) {
   ], rows);
 }
 
+function buildMidsouth(values) {
+  if (!values?.length) return;
+  const rows = buildMidsouthRows(values);
+  const livePath = path.join(SYNC_DIR, "midsouth-wo-live.csv");
+  writeMidsouthCsv(livePath, rows);
+  // Keep boot-import CSV in sync so Render redeploys pick up sheet changes.
+  writeMidsouthCsv(path.join(ROOT, "data", "midsouth-wo.csv"), rows);
+  console.log(`Wrote midsouth-wo-live.csv + data/midsouth-wo.csv: ${rows.length} rows`);
+}
+
 function main() {
   fs.mkdirSync(SYNC_DIR, { recursive: true });
+  const midsouth = loadValues("raw-midsouth.json");
+  if (midsouth) buildMidsouth(midsouth.values || midsouth);
   const moultrie = loadValues("raw-moultrie.json");
   if (moultrie) buildMoultrie(moultrie.values || moultrie);
   const liveOak = loadValues("raw-live-oak.json");
