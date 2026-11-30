@@ -970,6 +970,83 @@ export function revealPlacesToCsv(places: RevealPlace[]) {
   return `\uFEFF${lines.join("\r\n")}\r\n`;
 }
 
+export type RevealHistoryPoint = {
+  vehicleNumber: string;
+  lat: number;
+  lng: number;
+  at: Date;
+  isPrivate?: boolean;
+};
+
+function toUtcParam(date: Date) {
+  return date.toISOString().replace(/\.\d{3}Z$/, "");
+}
+
+/**
+ * Pull plot-level GPS history for one vehicle.
+ * Reveal limits: window ≤ 30 days, start within the last 365 days.
+ */
+export async function fetchRevealGpsHistory(
+  organizationId: string,
+  vehicleNumber: string,
+  start: Date,
+  end: Date,
+): Promise<RevealHistoryPoint[]> {
+  const creds = await loadRevealCreds(organizationId);
+  if (!creds) throw new Error("Verizon Connect Reveal is not configured.");
+  if (!(start instanceof Date) || !(end instanceof Date) || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    throw new Error("GPS history needs a valid start and end time.");
+  }
+  if (end.getTime() <= start.getTime()) return [];
+  const maxSpanMs = 30 * 24 * 60 * 60 * 1000;
+  if (end.getTime() - start.getTime() > maxSpanMs) {
+    throw new Error("GPS history window cannot exceed 30 days per request.");
+  }
+  const oldest = Date.now() - 365 * 24 * 60 * 60 * 1000;
+  if (start.getTime() < oldest) {
+    throw new Error("GPS history cannot start more than 365 days ago.");
+  }
+
+  const path =
+    `/rad/v1/vehicles/${encodeURIComponent(vehicleNumber)}/status/history` +
+    `?startdatetimeutc=${encodeURIComponent(toUtcParam(start))}` +
+    `&enddatetimeutc=${encodeURIComponent(toUtcParam(end))}`;
+
+  let json: unknown;
+  try {
+    json = await revealFetch(creds, path);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    // Some vehicles have no history in-window; treat as empty.
+    if (/\(404\)|Unable to locate|no data|not found/i.test(message)) return [];
+    throw error;
+  }
+
+  const rows = asList(json);
+  const points: RevealHistoryPoint[] = [];
+  for (const row of rows) {
+    const flat = flattenRevealItem(row);
+    const address = asRecord(flat.Address) ?? asRecord(flat.address);
+    const merged = address ? { ...flat, ...address } : flat;
+    const isPrivate = Boolean(merged.IsPrivate ?? merged.isPrivate);
+    const lat = deepPickNumber(merged, ["Latitude", "latitude", "Lat", "lat"]);
+    const lng = deepPickNumber(merged, ["Longitude", "longitude", "Lng", "lng", "Lon", "lon"]);
+    const whenRaw = pickString(merged, ["UpdateUTC", "updateUTC", "UpdateUtc", "TimestampUTC", "timestampUTC", "DateTimeUTC"]);
+    const at = whenRaw ? new Date(whenRaw.endsWith("Z") ? whenRaw : `${whenRaw}Z`) : null;
+    if (lat == null || lng == null || !at || Number.isNaN(at.getTime())) continue;
+    if (isPrivate) continue;
+    points.push({
+      vehicleNumber: pickString(merged, ["VehicleNumber", "vehicleNumber"]) || vehicleNumber,
+      lat,
+      lng,
+      at,
+      isPrivate,
+    });
+  }
+  points.sort((a, b) => a.at.getTime() - b.at.getTime());
+  return points;
+}
+
 export function clearRevealTokenCache() {
   tokenCache.clear();
 }

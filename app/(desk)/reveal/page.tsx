@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ROLES } from "@/lib/roles";
 import { REVEAL_EU, loadRevealCreds, storedRevealVehicles } from "@/lib/reveal";
-import { saveRevealSettingsAction } from "@/lib/actions";
+import { backfillRevealOnsiteHistoryAction, saveRevealSettingsAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { RevealTestForm } from "@/components/RevealTestForm";
 import Link from "next/link";
@@ -95,10 +95,11 @@ export default async function RevealSettingsPage() {
           <h2 className="font-display text-xl">Verizon Connect Reveal</h2>
           <p className="mt-2 text-sm text-stone-600">
             Use the Reveal REST integration username and password (not the everyday portal login), plus
-            the App ID from Integration Manager. GPS uses Vehicle Update API v1 (Live) only:{" "}
+            the App ID from Integration Manager. Live map pins use Vehicle Update API v1:{" "}
             {`POST /vehicles/locations`}, {`POST /vehicles/statuses`}, and{" "}
-            {`GET /vehicles/{vehicleNumber}/location`}. The identifier is Vehicle Number, not the name
-            on the live map. DTC and ECM calls are not used for pins.
+            {`GET /vehicles/{vehicleNumber}/location`}. On-site time on work orders also uses GPS
+            history ({`GET /vehicles/{number}/status/history`}) matched to pivot/asset pins. The
+            identifier is Vehicle Number, not the name on the live map.
           </p>
 
           <ActionForm action={saveRevealSettingsAction} className="mt-6 space-y-3 rounded-xl border border-stone-200 bg-white p-4">
@@ -187,6 +188,34 @@ export default async function RevealSettingsPage() {
           ) : null}
 
           {configured ? <RevealTestForm /> : null}
+
+          {configured ? (
+            <ActionForm
+              action={backfillRevealOnsiteHistoryAction}
+              className="mt-4 space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-4"
+            >
+              <h3 className="font-display text-lg">Fill on-site time from GPS history</h3>
+              <p className="text-sm text-stone-600">
+                Pull Reveal history for each truck, find time spent inside the on-site radius of open
+                or closed work-order pins, and write those visits onto the work orders. Overlapping
+                visits already recorded are skipped. Large windows can take several minutes.
+              </p>
+              <label className="block text-sm font-medium">
+                Look back (days)
+                <input
+                  name="sinceDays"
+                  type="number"
+                  min={1}
+                  max={365}
+                  defaultValue={90}
+                  className="mt-1 w-40 rounded-lg border border-stone-300 px-3 py-2"
+                />
+              </label>
+              <button className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">
+                Backfill on-site time
+              </button>
+            </ActionForm>
+          ) : null}
 
           {vehicles.length > 0 ? (
             <div className="mt-8">

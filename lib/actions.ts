@@ -3131,6 +3131,32 @@ export async function saveRevealSettingsAction(formData: FormData) {
   redirect("/reveal");
 }
 
+export async function backfillRevealOnsiteHistoryAction(formData: FormData) {
+  const session = await requireSession();
+  if (session.role !== ROLES.ADMIN) return { error: "Only company admins can backfill Reveal on-site time." };
+  const plan = await loadOrgPlan(session.organizationId);
+  if (!plan || !showVehicleGps(plan.org)) {
+    return { error: plan ? contactSalesGpsMessage(plan.org) : "Company not found." };
+  }
+  const sinceDays = Number(formString(formData, "sinceDays") || "90");
+  if (!Number.isFinite(sinceDays) || sinceDays < 1 || sinceDays > 365) {
+    return { error: "Choose a history window between 1 and 365 days." };
+  }
+  try {
+    const { backfillOnsiteFromRevealHistory } = await import("./onsite-history");
+    const result = await backfillOnsiteFromRevealHistory(session.organizationId, {
+      sinceDays: Math.round(sinceDays),
+      concurrency: 2,
+    });
+    const errors = result.errors.length ? ` · ${result.errors.length} vehicle error(s)` : "";
+    return {
+      success: `On-site history: ${result.visitsCreated} visit(s) added across ${result.ticketsConsidered} work order(s) with pins (${result.vehiclesScanned} trucks, ${result.pointsRead.toLocaleString()} GPS points). Skipped ${result.visitsSkipped} overlapping.${errors}`,
+    };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Reveal history backfill failed." };
+  }
+}
+
 export async function testRevealConnectionAction() {
   const session = await requireSession();
   if (session.role !== ROLES.ADMIN) return { error: "Only company admins can test Reveal." };
