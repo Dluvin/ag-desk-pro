@@ -10,6 +10,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/stripe/webhook") ||
     pathname.startsWith("/api/login-brand") ||
     pathname.startsWith("/api/company-logo") ||
+    pathname.startsWith("/api/ops/backfill-onsite") ||
     pathname.startsWith("/qbwc")
   ) {
     return NextResponse.next();
