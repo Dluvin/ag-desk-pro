@@ -5,6 +5,16 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
+type CatalogKind = "part" | "labor" | "equipment";
+
+type CatalogRow = {
+  id: string;
+  name: string;
+  sku: string | null;
+  source: string;
+  active: boolean;
+};
+
 function authorized(request: Request) {
   const secret = process.env.INTERNAL_JOB_SECRET?.trim();
   if (!secret) return false;
@@ -28,51 +38,25 @@ async function resolveOrg() {
   });
 }
 
-type CatalogKind = "part" | "labor" | "equipment";
-
 function normalizeSku(sku: string | null | undefined) {
   return (sku ?? "").trim().toLowerCase();
 }
 
-async function analyzeKind(organizationId: string, kind: CatalogKind) {
-  const rows =
-    kind === "part"
-      ? await prisma.catalogPart.findMany({
-          where: { organizationId },
-          select: {
-            id: true,
-            name: true,
-            sku: true,
-            source: true,
-            active: true,
-            _count: { select: { ticketParts: true } },
-          },
-        })
-      : kind === "labor"
-        ? await prisma.catalogLabor.findMany({
-            where: { organizationId },
-            select: {
-              id: true,
-              name: true,
-              sku: true,
-              source: true,
-              active: true,
-              _count: { select: { ticketLabor: true } },
-            },
-          })
-        : await prisma.catalogEquipment.findMany({
-            where: { organizationId },
-            select: {
-              id: true,
-              name: true,
-              sku: true,
-              source: true,
-              active: true,
-              _count: { select: { ticketEquipment: true } },
-            },
-          });
+async function loadRows(organizationId: string, kind: CatalogKind): Promise<CatalogRow[]> {
+  const select = { id: true, name: true, sku: true, source: true, active: true } as const;
+  if (kind === "part") {
+    return prisma.catalogPart.findMany({ where: { organizationId }, select });
+  }
+  if (kind === "labor") {
+    return prisma.catalogLabor.findMany({ where: { organizationId }, select });
+  }
+  return prisma.catalogEquipment.findMany({ where: { organizationId }, select });
+}
 
-  const bySku = new Map<string, typeof rows>();
+async function analyzeKind(organizationId: string, kind: CatalogKind) {
+  const rows = await loadRows(organizationId, kind);
+
+  const bySku = new Map<string, CatalogRow[]>();
   for (const row of rows) {
     const key = normalizeSku(row.sku);
     if (!key) continue;
