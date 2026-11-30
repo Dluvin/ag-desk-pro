@@ -5,6 +5,7 @@ import { rememberLastOrg } from "./org-brand";
 import { prisma } from "./prisma";
 import type { Role } from "./roles";
 import { renameDemoIrrigationCompany } from "./rename-demo-irrigation";
+import { ensureUserActiveColumn } from "./user-active";
 
 const COOKIE = "ag_session";
 
@@ -54,7 +55,18 @@ export async function getSession(): Promise<SessionUser | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
-    return payload as unknown as SessionUser;
+    const session = payload as unknown as SessionUser;
+    if (!session?.userId) return null;
+    await ensureUserActiveColumn();
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { active: true },
+    });
+    if (!user || user.active === false) {
+      store.delete(COOKIE);
+      return null;
+    }
+    return session;
   } catch {
     return null;
   }
@@ -77,7 +89,9 @@ export async function verifyLogin(
     include: { organization: true },
   });
 
+  await ensureUserActiveColumn();
   for (const user of matches) {
+    if (user.active === false) continue;
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (ok) {
       if (user.organization.signupStatus === "PENDING") {

@@ -11,6 +11,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/login-brand") ||
     pathname.startsWith("/api/company-logo") ||
     pathname.startsWith("/api/ops/backfill-onsite") ||
+    pathname.startsWith("/api/ops/staff-export") ||
     pathname.startsWith("/qbwc")
   ) {
     return NextResponse.next();

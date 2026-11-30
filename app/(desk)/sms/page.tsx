@@ -20,7 +20,7 @@ export default async function SmsSettingsPage() {
   const [org, staff] = await Promise.all([
     prisma.organization.findUnique({ where: { id: session.organizationId } }),
     prisma.user.findMany({
-      where: { organizationId: session.organizationId, role: { in: [...SHOP_STAFF_ROLES] } },
+      where: { organizationId: session.organizationId, active: true, role: { in: [...SHOP_STAFF_ROLES] } },
       select: { id: true, name: true, role: true, phone: true, email: true },
       orderBy: { name: "asc" },
     }),

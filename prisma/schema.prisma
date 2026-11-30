@@ -171,6 +171,8 @@ model User {
   passwordHash   String
   name           String
   role           String
+  /** false = left/fired: no login, hidden from staff directory; ticket history kept */
+  active         Boolean      @default(true)
   orgRoleId      String?
   orgRole        OrgRole?     @relation(fields: [orgRoleId], references: [id], onDelete: SetNull)
   phone          String?
@@ -201,6 +203,7 @@ model User {
   salesAsSalesman       Sale[]                @relation("SaleSalesman")
 
   @@unique([organizationId, email])
+  @@index([organizationId, active])
 }
 
 model PasswordResetToken {

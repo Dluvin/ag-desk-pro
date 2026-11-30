@@ -79,7 +79,7 @@ async function shopStaff(
   actorUserId?: string | null,
 ) {
   const people = await prisma.user.findMany({
-    where: { organizationId, role: { in: roles }, storeId: storeId ?? null },
+    where: { organizationId, active: true, role: { in: roles }, storeId: storeId ?? null },
     select: { id: true, phone: true, email: true },
   });
   return people.filter((person) => !(actorUserId && person.id === actorUserId));
@@ -95,6 +95,7 @@ async function chosenPeople(
   const people = await prisma.user.findMany({
     where: {
       organizationId,
+      active: true,
       id: { in: userIds },
       role: { in: [...SHOP_STAFF_ROLES] },
       storeId: storeId ?? null,
@@ -478,6 +479,7 @@ async function notifyStoreClericalRepairDone(input: {
       ? await prisma.user.findMany({
           where: {
             organizationId: input.organizationId,
+            active: true,
             role: ROLES.CLERICAL,
             storeId: storeId ?? null,
             email: { not: "" },
@@ -487,6 +489,7 @@ async function notifyStoreClericalRepairDone(input: {
       : await prisma.user.findMany({
           where: {
             organizationId: input.organizationId,
+            active: true,
             id: { in: input.emailUserIds },
             role: { in: [...SHOP_STAFF_ROLES] },
             storeId: storeId ?? null,

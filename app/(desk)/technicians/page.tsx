@@ -32,9 +32,12 @@ export default async function TechniciansPage({
   const locale = await getRequestLocale();
   await ensureOrgRoleSchema();
 
+  const { ensureUserActiveColumn } = await import("@/lib/user-active");
+  await ensureUserActiveColumn();
+
   const [technicians, stores, vehicles, plan, seatUsers, orgRoles] = await Promise.all([
     prisma.user.findMany({
-      where: { organizationId: session.organizationId, role: ROLES.TECHNICIAN },
+      where: { organizationId: session.organizationId, active: true, role: ROLES.TECHNICIAN },
       include: {
         tickets: { where: { status: { notIn: ["COMPLETED", "CANCELLED"] } } },
         store: true,
@@ -85,9 +88,10 @@ export default async function TechniciansPage({
                     action={deleteStaffAction}
                     name="userId"
                     value={tech.id}
-                    label="Delete"
-                    confirmText={`Delete technician ${tech.name}? Assigned work orders will become unassigned.`}
+                    label="Remove"
+                    confirmText={`Remove technician ${tech.name}? They lose login access and leave this list. Their name stays on past work orders; open ones they are on will be unassigned.`}
                     typedMatch={[tech.name, tech.email]}
+                    hiddenFields={{ next: "/technicians" }}
                   />
                 ) : null}
               </div>

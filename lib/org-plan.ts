@@ -24,9 +24,12 @@ export async function loadOrgPlan(organizationId: string): Promise<{
 }
 
 export async function shopStaffUsers(organizationId: string): Promise<StaffSeatUser[]> {
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   return prisma.user.findMany({
     where: {
       organizationId,
+      active: true,
       role: { in: [...SHOP_STAFF_ROLES] },
     },
     select: { role: true },
@@ -34,9 +37,12 @@ export async function shopStaffUsers(organizationId: string): Promise<StaffSeatU
 }
 
 export async function shopStaffCount(organizationId: string) {
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   return prisma.user.count({
     where: {
       organizationId,
+      active: true,
       role: { in: [...SHOP_STAFF_ROLES] },
     },
   });

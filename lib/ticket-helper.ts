@@ -67,18 +67,17 @@ async function createHelperTechnician(input: {
   if ("error" in seat && seat.error) return { error: seat.error };
 
   const { hash, hadPassword } = await hashNewUserPassword(password);
+  const { createOrRestoreStaffUser } = await import("./user-active");
   let user;
   try {
-    user = await prisma.user.create({
-      data: {
-        organizationId: input.organizationId,
-        name,
-        email,
-        role: ROLES.TECHNICIAN,
-        passwordHash: hash,
-        phone: phone || null,
-        storeId: await resolveStoreId(input.organizationId, formString(input.formData, "storeId")),
-      },
+    user = await createOrRestoreStaffUser({
+      organizationId: input.organizationId,
+      name,
+      email,
+      role: ROLES.TECHNICIAN,
+      passwordHash: hash,
+      phone: phone || null,
+      storeId: await resolveStoreId(input.organizationId, formString(input.formData, "storeId")),
     });
   } catch (error) {
     return { error: uniqueEmailError(error) ?? "Could not save that helper technician." };
@@ -154,7 +153,7 @@ export async function resolveTicketHelper(input: {
       return { error: "Helper must be different from the lead technician." };
     }
     const user = await prisma.user.findFirst({
-      where: { id: raw, organizationId, role: { in: [...FIELD_TECH_ROLES] } },
+      where: { id: raw, organizationId, active: true, role: { in: [...FIELD_TECH_ROLES] } },
       select: { id: true },
     });
     if (!user) return { error: "Helper technician not found." };

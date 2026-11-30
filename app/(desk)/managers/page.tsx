@@ -28,9 +28,11 @@ export default async function ManagersPage({
 
   const locale = await getRequestLocale();
   await ensureOrgRoleSchema();
+  const { ensureUserActiveColumn } = await import("@/lib/user-active");
+  await ensureUserActiveColumn();
   const [managers, stores, vehicles, plan, seatCount, orgRoles] = await Promise.all([
     prisma.user.findMany({
-      where: { organizationId: session.organizationId, role: ROLES.MANAGER },
+      where: { organizationId: session.organizationId, active: true, role: ROLES.MANAGER },
       include: { store: true, orgRole: true },
       orderBy: { name: "asc" },
     }),
@@ -84,9 +86,10 @@ export default async function ManagersPage({
                       action={deleteStaffAction}
                       name="userId"
                       value={manager.id}
-                    label="Delete"
-                    confirmText={`Delete manager ${manager.name}? Their login will stop working.`}
-                    typedMatch={[manager.name, manager.email]}
+                      label="Remove"
+                      confirmText={`Remove manager ${manager.name}? They lose login access and leave this list. Their name stays on past work orders.`}
+                      typedMatch={[manager.name, manager.email]}
+                      hiddenFields={{ next: "/managers" }}
                     />
                   ) : null}
                 </div>

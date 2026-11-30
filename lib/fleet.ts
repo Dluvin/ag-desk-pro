@@ -28,6 +28,7 @@ export async function getRevealMapSnapshot(
     const technicians = await prisma.user.findMany({
       where: {
         organizationId,
+        active: true,
         role: ROLES.TECHNICIAN,
         revealVehicleNumber: { not: null },
       },

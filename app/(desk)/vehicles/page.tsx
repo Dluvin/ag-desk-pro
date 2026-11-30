@@ -49,7 +49,12 @@ export default async function VehiclesPage({
       orderBy: { name: "asc" },
     }),
     prisma.user.findMany({
-      where: { organizationId: session.organizationId, role: ROLES.TECHNICIAN, revealVehicleNumber: { not: null } },
+      where: {
+        organizationId: session.organizationId,
+        active: true,
+        role: ROLES.TECHNICIAN,
+        revealVehicleNumber: { not: null },
+      },
       select: { name: true, revealVehicleNumber: true, store: { select: { name: true } } },
     }),
     prisma.store.findMany({

@@ -33,6 +33,7 @@ export default async function NewSalePage() {
     prisma.user.findMany({
       where: {
         organizationId: session.organizationId,
+        active: true,
         role: { in: [ROLES.ADMIN, ROLES.MANAGER, ROLES.SALESPERSON] },
       },
       orderBy: { name: "asc" },

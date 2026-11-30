@@ -45,10 +45,14 @@ export default async function StaffPage({
   const locale = await getRequestLocale();
   await ensureOrgRoleSchema();
 
+  const { ensureUserActiveColumn } = await import("@/lib/user-active");
+  await ensureUserActiveColumn();
+
   const [staff, stores, vehicles, allSeatUsers, plan, orgRoles] = await Promise.all([
     prisma.user.findMany({
       where: {
         organizationId: session.organizationId,
+        active: true,
         role: { in: assignableBaseRoles },
       },
       include: { store: true, orgRole: true },
@@ -144,9 +148,10 @@ export default async function StaffPage({
                             action={deleteStaffAction}
                             name="userId"
                             value={person.id}
-                            label="Delete"
-                            confirmText={`Delete ${person.name}? Their login will stop working.`}
+                            label="Remove"
+                            confirmText={`Remove ${person.name} from staff? They lose login access and disappear from this directory. Their name stays on past work orders. Open work orders they are on will be unassigned.`}
                             typedMatch={[person.name, person.email]}
+                            hiddenFields={{ next: "/staff" }}
                           />
                         ) : null}
                       </div>

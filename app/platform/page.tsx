@@ -34,7 +34,7 @@ export default async function PlatformHomePage() {
     include: {
       _count: { select: { tickets: true, farmers: true } },
       users: {
-        where: { role: { in: [...SHOP_STAFF_ROLES] } },
+        where: { active: true, role: { in: [...SHOP_STAFF_ROLES] } },
         select: { id: true, role: true, email: true },
       },
     },

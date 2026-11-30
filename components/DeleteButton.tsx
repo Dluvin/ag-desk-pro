@@ -24,6 +24,7 @@ export function DeleteButton({
   label,
   confirmText,
   typedMatch,
+  hiddenFields,
 }: {
   action: (formData: FormData) => Promise<void | { error?: string }>;
   name: string;
@@ -31,6 +32,8 @@ export function DeleteButton({
   label: string;
   confirmText: string;
   typedMatch?: string | string[];
+  /** Extra hidden fields posted with the delete (e.g. next path). */
+  hiddenFields?: Record<string, string>;
 }) {
   const t = useT();
   const titleId = useId();
@@ -62,6 +65,11 @@ export function DeleteButton({
   async function runDelete() {
     const formData = new FormData();
     formData.set(name, value);
+    if (hiddenFields) {
+      for (const [key, fieldValue] of Object.entries(hiddenFields)) {
+        formData.set(key, fieldValue);
+      }
+    }
     setPending(true);
     setError("");
     try {
@@ -90,6 +98,11 @@ export function DeleteButton({
         }}
       >
         <input type="hidden" name={name} value={value} />
+        {hiddenFields
+          ? Object.entries(hiddenFields).map(([key, fieldValue]) => (
+              <input key={key} type="hidden" name={key} value={fieldValue} />
+            ))
+          : null}
         <button
           type="submit"
           className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-800 hover:bg-red-50"

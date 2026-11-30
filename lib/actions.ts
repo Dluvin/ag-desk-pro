@@ -260,6 +260,11 @@ export async function setPasswordFromWelcomeAction(formData: FormData) {
 
   const row = await userFromPasswordToken(token);
   if (!row) return { error: "This link is invalid or has expired. Request a new one from the login screen." };
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
+  if (row.user.active === false) {
+    return { error: "This login was removed. Ask an admin to restore access before setting a password." };
+  }
 
   await prisma.user.update({
     where: { id: row.userId },
@@ -289,8 +294,10 @@ export async function requestPasswordResetAction(formData: FormData) {
     };
   }
 
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   const users = await prisma.user.findMany({
-    where: { email },
+    where: { email, active: true },
     include: { organization: true },
   });
   for (const user of users) {
@@ -756,19 +763,18 @@ export async function createTechnicianAction(formData: FormData) {
   if ("error" in seat && seat.error) return { error: seat.error };
 
   const { hash, hadPassword } = await hashNewUserPassword(password);
+  const { createOrRestoreStaffUser } = await import("./user-active");
   let user;
   try {
-    user = await prisma.user.create({
-      data: {
-        organizationId: session.organizationId,
-        name,
-        email,
-        role: ROLES.TECHNICIAN,
-        passwordHash: hash,
-        phone: phone || null,
-        revealVehicleNumber: revealVehicleNumber || null,
-        storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
-      },
+    user = await createOrRestoreStaffUser({
+      organizationId: session.organizationId,
+      name,
+      email,
+      role: ROLES.TECHNICIAN,
+      passwordHash: hash,
+      phone: phone || null,
+      revealVehicleNumber: revealVehicleNumber || null,
+      storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
     });
   } catch (error) {
     return { error: uniqueEmailError(error) ?? "Could not save that technician. Try a different email." };
@@ -811,24 +817,21 @@ export async function createStaffAction(formData: FormData) {
   if ("error" in seat && seat.error) return { error: seat.error };
 
   const { hash, hadPassword } = await hashNewUserPassword(password);
+  await ensureOrgRoleSchema();
+  const { createOrRestoreStaffUser } = await import("./user-active");
   let user;
   try {
-    await ensureOrgRoleSchema();
-    user = await prisma.user.create({
-      data: {
-        organizationId: session.organizationId,
-        name,
-        email,
-        role,
-        orgRoleId,
-        passwordHash: hash,
-        phone: phone || null,
-        revealVehicleNumber:
-          role === ROLES.TECHNICIAN || role === ROLES.TECH_LEAD
-            ? revealVehicleNumber || null
-            : null,
-        storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
-      },
+    user = await createOrRestoreStaffUser({
+      organizationId: session.organizationId,
+      name,
+      email,
+      role,
+      orgRoleId,
+      passwordHash: hash,
+      phone: phone || null,
+      revealVehicleNumber:
+        role === ROLES.TECHNICIAN || role === ROLES.TECH_LEAD ? revealVehicleNumber || null : null,
+      storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
     });
   } catch (error) {
     return { error: uniqueEmailError(error) ?? "Could not save that staff login. Try a different email." };
@@ -867,13 +870,15 @@ export async function importStaffAction(formData: FormData) {
   let created = 0;
   let updated = 0;
   let skipped = 0;
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   const adminCount = await prisma.user.count({
-    where: { organizationId: session.organizationId, role: ROLES.ADMIN },
+    where: { organizationId: session.organizationId, role: ROLES.ADMIN, active: true },
   });
   let remainingAdmins = adminCount;
   const planLoaded = await loadOrgPlan(session.organizationId);
   let seatUsers = await prisma.user.findMany({
-    where: { organizationId: session.organizationId, role: { in: [...SHOP_STAFF_ROLES] } },
+    where: { organizationId: session.organizationId, active: true, role: { in: [...SHOP_STAFF_ROLES] } },
     select: { id: true, role: true },
   });
   const maxUsers = planLoaded ? resolveEntitlements(planLoaded.org).maxUsers : null;
@@ -897,9 +902,11 @@ export async function importStaffAction(formData: FormData) {
       }
       if (existing.role === ROLES.ADMIN && row.role !== ROLES.ADMIN) remainingAdmins -= 1;
       if (existing.role !== ROLES.ADMIN && row.role === ROLES.ADMIN) remainingAdmins += 1;
+      const wasInactive = existing.active === false;
       await prisma.user.update({
         where: { id: existing.id },
         data: {
+          active: true,
           name: row.name,
           role: row.role,
           phone: row.phone || existing.phone,
@@ -909,10 +916,16 @@ export async function importStaffAction(formData: FormData) {
               : null,
           ...(row.password && row.password.length >= 8
             ? { passwordHash: await bcrypt.hash(row.password, 10) }
-            : {}),
+            : wasInactive
+              ? { passwordHash: (await hashNewUserPassword(defaultPassword)).hash }
+              : {}),
         },
       });
-      seatUsers = seatUsers.map((user) => (user.id === existing.id ? { ...user, role: row.role } : user));
+      if (wasInactive) {
+        seatUsers = [...seatUsers, { id: existing.id, role: row.role }];
+      } else {
+        seatUsers = seatUsers.map((user) => (user.id === existing.id ? { ...user, role: row.role } : user));
+      }
       updated += 1;
       continue;
     }
@@ -965,18 +978,17 @@ export async function createManagerAction(formData: FormData) {
   if ("error" in seat && seat.error) return { error: seat.error };
 
   const { hash, hadPassword } = await hashNewUserPassword(password);
+  const { createOrRestoreStaffUser } = await import("./user-active");
   let user;
   try {
-    user = await prisma.user.create({
-      data: {
-        organizationId: session.organizationId,
-        name,
-        email,
-        role: ROLES.MANAGER,
-        passwordHash: hash,
-        phone: phone || null,
-        storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
-      },
+    user = await createOrRestoreStaffUser({
+      organizationId: session.organizationId,
+      name,
+      email,
+      role: ROLES.MANAGER,
+      passwordHash: hash,
+      phone: phone || null,
+      storeId: await resolveStoreId(session.organizationId, formString(formData, "storeId")),
     });
   } catch (error) {
     return { error: uniqueEmailError(error) ?? "Could not save that manager. Try a different email." };
@@ -1054,21 +1066,26 @@ export async function deleteStaffAction(formData: FormData) {
   const session = await requireSession();
   if (!canDeleteRecords(session.role)) return { error: "Only company admins can delete." };
   const userId = formString(formData, "userId");
-  if (userId === session.userId) return { error: "You cannot delete your own login." };
+  if (userId === session.userId) return { error: "You cannot remove your own login." };
+  const { ensureUserActiveColumn, deactivateStaffUser } = await import("./user-active");
+  await ensureUserActiveColumn();
   const user = await prisma.user.findFirst({
-    where: { id: userId, organizationId: session.organizationId },
+    where: { id: userId, organizationId: session.organizationId, active: true },
   });
   if (!user || !isShopStaffRole(user.role)) {
     return { error: "Staff member not found." };
   }
   if (user.role === ROLES.ADMIN) {
     const admins = await prisma.user.count({
-      where: { organizationId: session.organizationId, role: ROLES.ADMIN },
+      where: { organizationId: session.organizationId, role: ROLES.ADMIN, active: true },
     });
     if (admins <= 1) return { error: "Keep at least one company admin." };
   }
-  await prisma.user.delete({ where: { id: userId } });
-  redirect("/staff");
+  // Soft-remove: revoke login + hide from directories; keep closed WO / ticket history.
+  await deactivateStaffUser(userId, session.organizationId);
+  const nextPath = formString(formData, "next");
+  const allowedNext = ["/staff", "/technicians", "/managers"];
+  redirect(allowedNext.includes(nextPath) ? nextPath : "/staff");
 }
 
 export async function updateStaffStoreAction(formData: FormData) {
@@ -1078,8 +1095,10 @@ export async function updateStaffStoreAction(formData: FormData) {
   const allowedNext = ["/staff", "/technicians", "/managers"];
   const destination = allowedNext.includes(nextPath) ? nextPath : "/staff";
 
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   const user = await prisma.user.findFirst({
-    where: { id: userId, organizationId: session.organizationId },
+    where: { id: userId, organizationId: session.organizationId, active: true },
   });
   if (!user || !isShopStaffRole(user.role)) return { error: "Staff member not found." };
   if (!canEditStaffMember(session.role, user.role)) {
@@ -1117,8 +1136,10 @@ export async function updateStaffAction(formData: FormData) {
   if (password && password.length < 8) return { error: "New password must be at least 8 characters." };
 
   await ensureOrgRoleSchema();
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   const user = await prisma.user.findFirst({
-    where: { id: userId, organizationId: session.organizationId },
+    where: { id: userId, organizationId: session.organizationId, active: true },
   });
   if (!user || !isShopStaffRole(user.role)) return { error: "Staff member not found." };
   if (!canEditStaffMember(session.role, user.role)) {
@@ -1127,7 +1148,7 @@ export async function updateStaffAction(formData: FormData) {
 
   if (user.role === ROLES.ADMIN && role !== ROLES.ADMIN) {
     const admins = await prisma.user.count({
-      where: { organizationId: session.organizationId, role: ROLES.ADMIN },
+      where: { organizationId: session.organizationId, role: ROLES.ADMIN, active: true },
     });
     if (admins <= 1) return { error: "Keep at least one company admin." };
   }
@@ -3065,7 +3086,12 @@ export async function updateTechnicianVehicleAction(formData: FormData) {
   const revealVehicleNumber = formString(formData, "revealVehicleNumber");
   const phone = formString(formData, "phone");
   const tech = await prisma.user.findFirst({
-    where: { id: technicianId, organizationId: session.organizationId, role: ROLES.TECHNICIAN },
+    where: {
+      id: technicianId,
+      organizationId: session.organizationId,
+      active: true,
+      role: ROLES.TECHNICIAN,
+    },
   });
   if (!tech) return { error: "Technician not found." };
 

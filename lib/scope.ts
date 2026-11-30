@@ -45,8 +45,10 @@ export function assetWhere(session: SessionUser) {
 }
 
 export async function loadTechnicians(organizationId: string) {
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   return prisma.user.findMany({
-    where: { organizationId, role: { in: [ROLES.TECH_LEAD, ROLES.TECHNICIAN] } },
+    where: { organizationId, active: true, role: { in: [ROLES.TECH_LEAD, ROLES.TECHNICIAN] } },
     orderBy: [{ role: "asc" }, { name: "asc" }],
     select: { id: true, name: true, role: true, email: true, phone: true, storeId: true },
   });
@@ -55,8 +57,10 @@ export async function loadTechnicians(organizationId: string) {
 /** Lead technician on a work order must be TECH_LEAD (not a staff/helper technician). */
 export async function assertLeadTechnicianId(organizationId: string, technicianId: string | null) {
   if (!technicianId) return { technicianId: null as string | null };
+  const { ensureUserActiveColumn } = await import("./user-active");
+  await ensureUserActiveColumn();
   const user = await prisma.user.findFirst({
-    where: { id: technicianId, organizationId, role: ROLES.TECH_LEAD },
+    where: { id: technicianId, organizationId, active: true, role: ROLES.TECH_LEAD },
     select: { id: true },
   });
   if (!user) {

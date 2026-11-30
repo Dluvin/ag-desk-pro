@@ -181,6 +181,7 @@ export async function listStaffPresence(organizationId: string): Promise<StaffPr
     LEFT JOIN Store s ON s.id = u.storeId
     WHERE u.organizationId = ${organizationId}
       AND u.role <> ${ROLES.FARMER}
+      AND COALESCE(u.active, 1) = 1
     ORDER BY u.name COLLATE NOCASE ASC
   `;
   const now = Date.now();
