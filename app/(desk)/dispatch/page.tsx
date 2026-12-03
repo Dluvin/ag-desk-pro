@@ -12,7 +12,8 @@ import {
 } from "@/lib/roles";
 import { DispatchFleetMap } from "@/components/DispatchFleetMap";
 import { ticketPins } from "@/lib/map-pins";
-import { parseStoreParam, storeTicketWhere, ticketStoreName } from "@/lib/stores";
+import { storeTicketWhere, ticketStoreName } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import { ticketSiteName } from "@/lib/ticket-site";
 import { StoreFilter } from "@/components/StoreFilter";
 import { DispatchCalendarToggle } from "@/components/DispatchCalendarToggle";
@@ -49,7 +50,7 @@ export default async function DispatchPage({
     getRequestLocale(),
     loadOrgPlan(session.organizationId),
   ]);
-  const selectedStore = parseStoreParam(query.store, stores);
+  const selectedStore = await selectedStoreFor(session, query.store, stores);
   const filters = parseDispatchListQuery(query);
   const tiles = dispatchView === "TILES";
 
