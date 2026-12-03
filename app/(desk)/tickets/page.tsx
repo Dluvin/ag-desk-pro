@@ -10,7 +10,8 @@ import { TicketListControls } from "@/components/TicketListControls";
 import { StoreFilter } from "@/components/StoreFilter";
 import { formatSchedule } from "@/lib/schedule";
 import { formatMoney } from "@/lib/money";
-import { parseStoreParam, storeTicketWhere, ticketStoreName } from "@/lib/stores";
+import { storeTicketWhere, ticketStoreName } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import {
   defaultDirForSort,
   groupTicketsByStatus,
@@ -47,7 +48,7 @@ export default async function TicketsPage({
           orderBy: { name: "asc" },
           select: { id: true, name: true },
         });
-  const selectedStore = parseStoreParam(raw.store, stores);
+  const selectedStore = await selectedStoreFor(session, raw.store, stores);
   const query: TicketListQuery = { ...parsed, store: selectedStore };
   const storeTickets = session.role === ROLES.FARMER ? {} : storeTicketWhere(selectedStore);
 
