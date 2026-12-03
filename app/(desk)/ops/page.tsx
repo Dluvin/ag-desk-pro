@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/roles";
-import { parseStoreParam } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import { formatMoney } from "@/lib/money";
 import { formatDuration } from "@/lib/onsite";
 import { formatHours, loadOpsDashboard } from "@/lib/ops-dashboard";
@@ -33,7 +33,7 @@ export default async function OpsDashboardPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
-  const selectedStore = parseStoreParam(query.store, stores);
+  const selectedStore = await selectedStoreFor(session, query.store, stores);
   const ops = await loadOpsDashboard(session, {
     store: selectedStore,
     from: query.from,

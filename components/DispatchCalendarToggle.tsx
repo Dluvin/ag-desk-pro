@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { STORE_ALL } from "@/lib/stores";
 import { DispatchCalendar } from "@/components/DispatchCalendar";
 import { useT } from "@/components/I18nProvider";
 
@@ -34,7 +33,7 @@ export function DispatchCalendarToggle({
 
   function calendarHref() {
     const params = new URLSearchParams();
-    if (store && store !== STORE_ALL) params.set("store", store);
+    if (store) params.set("store", store);
     if (month) params.set("month", month);
     const query = params.toString();
     return query ? `/dispatch/calendar?${query}` : "/dispatch/calendar";

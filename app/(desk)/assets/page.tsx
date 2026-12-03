@@ -15,14 +15,15 @@ import {
 import { ChooseAssetTypeButton } from "@/components/ChooseAssetTypeButton";
 import { AssetDirectory } from "@/components/AssetDirectory";
 import { StoreFilter } from "@/components/StoreFilter";
-import { parseStoreParam, STORE_ALL, storeAssetWhere, storePivotWhere } from "@/lib/stores";
+import { storeAssetWhere, storePivotWhere } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import { getRequestLocale } from "@/lib/user-locale";
 import { t } from "@/lib/i18n";
 
 function assetsHref(opts: { type?: string; store?: string }) {
   const params = new URLSearchParams();
   if (opts.type) params.set("type", opts.type);
-  if (opts.store && opts.store !== STORE_ALL) params.set("store", opts.store);
+  if (opts.store) params.set("store", opts.store);
   const query = params.toString();
   return query ? `/assets?${query}` : "/assets";
 }
@@ -47,7 +48,7 @@ export default async function AssetsPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
-  const selectedStore = parseStoreParam(query.store, stores);
+  const selectedStore = await selectedStoreFor(session, query.store, stores);
   const storePivots = session.role === ROLES.FARMER ? {} : storePivotWhere(selectedStore);
   const storeAssets = session.role === ROLES.FARMER ? {} : storeAssetWhere(selectedStore);
 

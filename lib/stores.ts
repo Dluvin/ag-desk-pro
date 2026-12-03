@@ -11,6 +11,23 @@ export function parseStoreParam(value: string | undefined, stores: StoreOption[]
   return stores.some((store) => store.id === selected) ? selected : STORE_ALL;
 }
 
+/**
+ * Pick the store filter for a page.
+ * 1. Any `store` query param (all, none, or a store id) is an explicit choice and wins.
+ * 2. With no param, use the staff member's default store when it is one of `stores`.
+ * 3. Otherwise show all stores.
+ */
+export function resolveStoreSelection(
+  param: string | string[] | undefined,
+  stores: StoreOption[],
+  defaultStoreId: string | null | undefined,
+) {
+  const raw = (Array.isArray(param) ? param[0] : param)?.trim();
+  if (raw) return parseStoreParam(raw, stores);
+  if (defaultStoreId && stores.some((store) => store.id === defaultStoreId)) return defaultStoreId;
+  return STORE_ALL;
+}
+
 export function storeFarmerWhere(selected: string): Prisma.FarmerWhereInput {
   if (selected === STORE_ALL) return {};
   if (selected === STORE_NONE) return { storeId: null };
@@ -71,5 +88,5 @@ export function resolvedTicketStoreId(ticket: {
 }
 
 export function storeQuery(selected: string) {
-  return selected === STORE_ALL ? "" : `?store=${encodeURIComponent(selected)}`;
+  return `?store=${encodeURIComponent(selected)}`;
 }

@@ -1,6 +1,5 @@
 import type { Prisma } from "@prisma/client";
 import { PRINTABLE_STATUSES, type TicketStatus } from "@/lib/roles";
-import { STORE_ALL } from "@/lib/stores";
 
 export const closedTicketPrintInclude = {
   organization: true,
@@ -48,7 +47,7 @@ export function firstQueryValue(value: string | string[] | undefined) {
 export function printSelectHref(opts?: { status?: TicketStatus | "ALL"; store?: string }) {
   const params = new URLSearchParams();
   if (opts?.status) params.set("status", opts.status);
-  if (opts?.store && opts.store !== STORE_ALL) params.set("store", opts.store);
+  if (opts?.store) params.set("store", opts.store);
   const query = params.toString();
   return query ? `/tickets/print?${query}` : "/tickets/print";
 }
@@ -57,6 +56,6 @@ export function printBatchHref(ids: string[], opts?: { status?: TicketStatus | "
   const params = new URLSearchParams();
   params.set("ids", ids.join(","));
   if (opts?.status) params.set("status", opts.status);
-  if (opts?.store && opts.store !== STORE_ALL) params.set("store", opts.store);
+  if (opts?.store) params.set("store", opts.store);
   return `/tickets/print/batch?${params.toString()}`;
 }

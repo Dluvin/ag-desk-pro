@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ROLES } from "@/lib/roles";
-import { parseStoreParam } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import { ReportPrintBrand } from "@/components/PrintCompanyMark";
 import { ReportDateForm, ReportNav, ReportStoreFilter, Stat, TableCard } from "@/components/ReportUi";
 import { STARTUP_SEASON_YEAR } from "@/lib/startup";
@@ -26,7 +26,7 @@ export default async function PivotReportsPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
-  const selectedStore = parseStoreParam(query.store, stores);
+  const selectedStore = await selectedStoreFor(session, query.store, stores);
   const report = await loadReports(session, {
     store: session.role === ROLES.FARMER ? "all" : selectedStore,
     from: query.from,

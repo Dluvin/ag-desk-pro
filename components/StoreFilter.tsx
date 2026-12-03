@@ -29,7 +29,7 @@ export function StoreFilter({
     for (const [key, value] of Object.entries(extra ?? {})) {
       if (value) params.set(key, value);
     }
-    if (storeId !== STORE_ALL) params.set("store", storeId);
+    params.set("store", storeId);
     const query = params.toString();
     return query ? `${pathname}?${query}` : pathname;
   }

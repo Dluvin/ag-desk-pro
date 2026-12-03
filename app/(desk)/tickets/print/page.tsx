@@ -7,7 +7,8 @@ import { ClosedTicketPrintSelect } from "@/components/ClosedTicketPrintSelect";
 import { StoreFilter } from "@/components/StoreFilter";
 import { PRINTABLE_STATUSES, STATUS_LABELS, ROLES, canAssignTickets, type TicketStatus } from "@/lib/roles";
 import { orgQbwcIsOn } from "@/lib/ocr-samples";
-import { parseStoreParam, storeTicketWhere } from "@/lib/stores";
+import { storeTicketWhere } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import { printListStatus, printSelectHref } from "@/lib/ticket-print";
 import { ticketQuickBooksCustomer } from "@/lib/qbwc-xml";
 
@@ -36,7 +37,7 @@ export default async function BatchPrintSelectPage({
           orderBy: { name: "asc" },
           select: { id: true, name: true },
         });
-  const selectedStore = parseStoreParam(Array.isArray(query.store) ? query.store[0] : query.store, stores);
+  const selectedStore = await selectedStoreFor(session, Array.isArray(query.store) ? query.store[0] : query.store, stores);
   const storeTickets = session.role === ROLES.FARMER ? {} : storeTicketWhere(selectedStore);
   const canSendQuickBooks = canAssignTickets(session.role) && (await orgQbwcIsOn(session.organizationId));
 

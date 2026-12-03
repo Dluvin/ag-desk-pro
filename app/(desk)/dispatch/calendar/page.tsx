@@ -4,7 +4,8 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ticketWhere } from "@/lib/scope";
 import { DISPATCH_STATUSES, ROLES } from "@/lib/roles";
-import { parseStoreParam, storeTicketWhere } from "@/lib/stores";
+import { storeTicketWhere } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import { StoreFilter } from "@/components/StoreFilter";
 import { DispatchCalendar } from "@/components/DispatchCalendar";
 import { getRequestLocale } from "@/lib/user-locale";
@@ -26,7 +27,7 @@ export default async function DispatchCalendarPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
-  const selectedStore = parseStoreParam(query.store, stores);
+  const selectedStore = await selectedStoreFor(session, query.store, stores);
 
   const tickets = await prisma.ticket.findMany({
     where: {

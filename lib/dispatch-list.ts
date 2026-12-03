@@ -1,5 +1,4 @@
 import { TICKET_STATUSES, isFinishedStatus, type TicketStatus } from "./roles";
-import { STORE_ALL } from "./stores";
 
 export type DispatchListQuery = {
   statuses: TicketStatus[];
@@ -46,7 +45,7 @@ export function dispatchHref(input: {
   hideCompleted?: boolean;
 }) {
   const params = new URLSearchParams();
-  if (input.store && input.store !== STORE_ALL) params.set("store", input.store);
+  if (input.store) params.set("store", input.store);
   if (input.month) params.set("month", input.month);
   if (input.statuses && input.statuses.length > 0) params.set("status", input.statuses.join(","));
   if (input.hideCompleted === false) params.set("closed", "1");
