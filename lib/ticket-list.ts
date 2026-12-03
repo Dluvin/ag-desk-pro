@@ -1,5 +1,4 @@
 import { TICKET_STATUSES, type TicketStatus } from "./roles";
-import { STORE_ALL } from "./stores";
 
 export const TICKET_LIST_SORTS = ["status", "opened", "scheduled"] as const;
 export type TicketListSort = (typeof TICKET_LIST_SORTS)[number];
@@ -34,7 +33,7 @@ export function ticketListHref(query: TicketListQuery) {
   if (query.status !== "all") params.set("status", query.status);
   if (query.sort !== "status") params.set("sort", query.sort);
   if (query.dir !== defaultDirForSort(query.sort)) params.set("dir", query.dir);
-  if (query.store && query.store !== STORE_ALL) params.set("store", query.store);
+  if (query.store) params.set("store", query.store);
   const qs = params.toString();
   return qs ? `/tickets?${qs}` : "/tickets";
 }
