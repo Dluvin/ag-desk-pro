@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { calendarDays, dayKey, formatSchedule, monthKey, parseMonthParam, shiftMonth } from "@/lib/schedule";
-import { STORE_ALL } from "@/lib/stores";
 
 type CalTicket = {
   id: string;
@@ -38,7 +37,7 @@ export function DispatchCalendar({
 
   function hrefFor(nextMonth: Date) {
     const params = new URLSearchParams();
-    if (store && store !== STORE_ALL) params.set("store", store);
+    if (store) params.set("store", store);
     params.set("month", monthKey(nextMonth));
     return `${basePath}?${params.toString()}`;
   }

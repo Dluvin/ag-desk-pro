@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { MapPin } from "@/lib/map-pins";
-import { STORE_ALL, storeQuery } from "@/lib/stores";
+import { storeQuery } from "@/lib/stores";
 import { useRevealVehiclePins } from "./useRevealVehiclePins";
 import { PlanLimitNote } from "./PlanLimitNote";
 import { usePlan } from "./PlanProvider";
@@ -68,7 +68,7 @@ export function AllTicketsMap({
     );
   }
 
-  const openMapHref = `/map${store && store !== STORE_ALL ? storeQuery(store) : ""}`;
+  const openMapHref = `/map${store ? storeQuery(store) : ""}`;
 
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">

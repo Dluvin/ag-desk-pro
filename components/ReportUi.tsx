@@ -59,7 +59,7 @@ export async function ReportDateForm({
   const locale = await getRequestLocale();
   return (
     <form className="no-print mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-stone-200 bg-white p-4" method="get">
-      {store !== "all" ? <input type="hidden" name="store" value={store} /> : null}
+      <input type="hidden" name="store" value={store} />
       <label className="text-sm font-medium">
         {t(locale, "common.from")}
         <input name="from" type="date" defaultValue={from} className="mt-1 block rounded-lg border border-stone-300 px-3 py-2" />
@@ -107,7 +107,7 @@ export async function ReportNav({
   const query = new URLSearchParams();
   if (from) query.set("from", from);
   if (to) query.set("to", to);
-  if (store && store !== "all") query.set("store", store);
+  if (store) query.set("store", store);
   const qs = query.toString() ? `?${query.toString()}` : "";
   const links = [
     { id: "tickets" as const, href: `/reports${qs}`, label: t(locale, "nav.woReports") },
