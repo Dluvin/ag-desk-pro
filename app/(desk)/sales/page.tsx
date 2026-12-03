@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { ROLES } from "@/lib/roles";
 import { homePath } from "@/lib/home";
 import { StoreFilter } from "@/components/StoreFilter";
-import { parseStoreParam, STORE_ALL, STORE_NONE, storeFarmerWhere } from "@/lib/stores";
+import { STORE_ALL, STORE_NONE, storeFarmerWhere } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import {
   formatSaleDate,
   isOpenSale,
@@ -32,7 +33,7 @@ export default async function SalesPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
-  const selectedStore = parseStoreParam(query.store, stores);
+  const selectedStore = await selectedStoreFor(session, query.store, stores);
   const storeFilter =
     selectedStore === STORE_ALL
       ? {}
@@ -88,7 +89,7 @@ export default async function SalesPage({
           const active = link.id === statusFilter;
           const params = new URLSearchParams();
           if (link.id !== "open") params.set("status", link.id);
-          if (selectedStore !== STORE_ALL) params.set("store", selectedStore);
+          params.set("store", selectedStore);
           const href = params.toString() ? `/sales?${params}` : "/sales";
           return (
             <Link
