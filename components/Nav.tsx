@@ -4,6 +4,7 @@ import { roleLabel } from "@/lib/scope";
 import type { SessionUser } from "@/lib/auth";
 import { isManagerLevel, isShopStaff, ROLES } from "@/lib/roles";
 import { homePath } from "@/lib/home";
+import { staffGroupHref, staffGroupsFor } from "@/lib/staff-groups";
 import { NavDropdown } from "@/components/NavDropdown";
 import { NavLinkMenu } from "@/components/NavLinkMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -86,6 +87,11 @@ export function Nav({
     href: "/staff",
     label: t(locale, "nav.staff"),
     children: [
+      { href: staffGroupHref(), label: t(locale, "nav.allStaff") },
+      ...staffGroupsFor(session.role).map((group) => ({
+        href: staffGroupHref(group.slug),
+        label: t(locale, group.navKey),
+      })),
       { href: "/technicians", label: t(locale, "nav.technicians") },
       { href: "/managers", label: t(locale, "nav.managers") },
       { href: "/roles", label: t(locale, "nav.roles") },

@@ -24,6 +24,7 @@ import { FREE_HELPERS_PER_LEAD, staffSeatBreakdown } from "@/lib/staff-seats";
 import { ContactSalesNote } from "@/components/ContactSalesNote";
 import { getRequestLocale } from "@/lib/user-locale";
 import { t } from "@/lib/i18n";
+import { staffGroupRole } from "@/lib/staff-groups";
 import {
   displayStaffRole,
   ensureOrgRoleSchema,
@@ -34,7 +35,7 @@ import {
 export default async function StaffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ imported?: string; updated?: string; skipped?: string; welcome?: string }>;
+  searchParams: Promise<{ group?: string; imported?: string; updated?: string; skipped?: string; welcome?: string }>;
 }) {
   const session = await getSession();
   if (!session) redirect("/login");
@@ -91,6 +92,9 @@ export default async function StaffPage({
     { role: ROLES.CLERICAL, title: t(locale, "staff.clerical") },
     { role: ROLES.TECHNICIAN, title: t(locale, "staff.technicians") },
   ].filter((group) => canEditStaffMember(session.role, group.role));
+  const groupRole = staffGroupRole(query.group);
+  const filteredGroups = groupRole ? groups.filter((group) => group.role === groupRole) : groups;
+  const visibleGroups = filteredGroups.length ? filteredGroups : groups;
 
   return (
     <div className="grid gap-8 lg:grid-cols-5">
@@ -122,7 +126,7 @@ export default async function StaffPage({
             {query.skipped && query.skipped !== "0" ? `, ${query.skipped} skipped` : ""}.
           </p>
         ) : null}
-        {groups.map((group) => {
+        {visibleGroups.map((group) => {
           const people = staff.filter((person) => person.role === group.role);
           return (
             <section key={group.role} className="mt-8">
