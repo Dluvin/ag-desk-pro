@@ -7,7 +7,8 @@ import { SelectableMap } from "@/components/SelectableMap";
 import { AllTicketsMap } from "@/components/AllTicketsMap";
 import { StoreFilter } from "@/components/StoreFilter";
 import { OPEN_TICKET_STATUSES, ticketPins } from "@/lib/map-pins";
-import { parseStoreParam, storePivotWhere, storeTicketWhere } from "@/lib/stores";
+import { storePivotWhere, storeTicketWhere } from "@/lib/stores";
+import { selectedStoreFor } from "@/lib/default-store";
 import { loadOrgPlan } from "@/lib/org-plan";
 import { getRequestLocale } from "@/lib/user-locale";
 import { t } from "@/lib/i18n";
@@ -31,7 +32,7 @@ export default async function MapPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
-  const selectedStore = parseStoreParam(query.store, stores);
+  const selectedStore = await selectedStoreFor(session, query.store, stores);
   const storeTickets = session.role === ROLES.FARMER ? {} : storeTicketWhere(selectedStore);
   const storePivots = session.role === ROLES.FARMER ? {} : storePivotWhere(selectedStore);
 
