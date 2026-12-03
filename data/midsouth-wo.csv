@@ -377,7 +377,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 7/20,Willie German,Jimmy John's,Won't walk off the barricade,ST0382,,Justin,,,M5455,$259,0
 7/20,Powers Farms- UC,Adkins,Settings wrong in FieldNet,ST0383,https://maps.app.goo.gl/42LdkxAtFMmAQkcr7,Hunter,,,M5524,$245,0
 7/20,Crabtree farms,Ronnie south,Install try and buy icon x,ST0384,https://maps.app.goo.gl/EtxSw3zvw8JWmZ1V8?g_st=ic,Hunter/ Dylan,,Not biling yet per RC,M5488,"$4,377",0
-7/20,Crabtree farms,Ronnie north,Install try and buy icon plus,ST0385,https://maps.app.goo.gl/EoiFHbhuQZuS2DLo7?g_st=ic,Hunter,,Not biling yet per RC,M5475,"$3,341",0
+7/20,Crabtree farms,Ronnie north,Install try and buy icon plus,ST0385,https://maps.app.goo.gl/EoiFHbhuQZuS2DLo7?g_st=ic,Hunter,,Not billing yet per RC/Removed Icon+,M5475,"$3,341",0
 7/20,Will Harbin,Scarborough loop,Endgun won't come on,ST0386,,Justin,,,M5469,$371,0
 7/20,Hancock Farms,Curtis Reinke,Well not building pressure,ST0387,https://maps.app.goo.gl/MXc8uZWroQAhvGui6?g_st=ic,Brian,,,M5463,$749,0
 7/20,Gillespie,Charleston full circle TL,Still won't stay running.,ST0388,,John/Rich,,,M5471,$448,0
@@ -709,7 +709,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/9,Matt Gray Farms,All Pivots,Fall Service Package,ST0715,,Brian/Dylan,,,,,0
 11/9,T and H Farms,Milton Dick,Replace wheel gear 1 tower right,ST0716,,Dylan,,,,,0
 11/9,Verell,Carter back pivot,Pull turbine well to inspect and replace/repair if needed.,ST0717,https://maps.app.goo.gl/6BZUCg1dxoWfNSeBA?g_st=ic,Joe,,,,,0
-11/10,John Moore,Shop,WInterize and inspect,ST0718,https://maps.app.goo.gl/hmN51kuDeqyoPqLi9?g_st=ic,,,,,,0
+11/10,John Moore,Shop,WInterize and inspect,ST0718,https://maps.app.goo.gl/hmN51kuDeqyoPqLi9?g_st=ic,,,,M5906,,0
 11/10,Will Dement,Nixon Creek,Inspect and treat 2 wells with acid,ST0719,,Joe,,,,,0
 11/10,Lee Perkins,All Pivots (4 pivots on AgSense list),WInterize all pivots and flush overhangs,ST0720,,Randell,,$30 per tower plus $250 per overhang for flush out.,,,0
 11/10,Lee Perkins,Island Road,Wires pulled out at collector ring where pivot now makes full circle,ST0721,https://maps.app.goo.gl/CsSdVYbu5Mff8USdA?g_st=ic,,,,,,0
@@ -731,8 +731,8 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/16,David Schuessler,millington,Service genarator D.U. duck hole,ST0737,35.2671 -89.8925,ROB,,,M5888,"$1,025",0
 11/16,Roy Dillard Farms,Upper bottom,Pivot will not run more than 10 minutes,ST0738,,Hunter,,,M5891,,0
 11/16,Hunter Faulkner,Hwy22A at Jones Rd,Locate depth on underground wire burial,ST0739,,John,,,,,0
-11/17,Bart Hunt,Williams (bought from Steve Lewis),Install 1 more Commander VP for labor only,ST0740,,"Rob,",,,,,0
-11/17,Bart Hunt,All pivots,winterize and inspect,ST0741,,John and Rob,,,,,0
+11/17,Bart Hunt,Williams (bought from Steve Lewis),Install 1 more Commander VP for labor only,ST0740,,"Rob,",,,M5904,,0
+11/17,Bart Hunt,All pivots,winterize and inspect,ST0741,,John and Rob,,,M5905,,0
 11/18,Jacob Davis,Duck Farm,Generator Rental,ST0742,https://maps.app.goo.gl/oMLBeAXkwCDt7z2TA?g_st=ic,Brian,,,,,0
 11/19,Todd Coppage,Duck hole farm,Well motor needs replaced he believes,ST0743,https://maps.app.goo.gl/jNYibp7xVmf3Sjkc6?g_st=ic,Joe/Hunter,,Jason has pictures of the motor,M5896,,0
 11/19,J&S Migrators,Phillipy East,Replace alternator. Ordered from Napa in Trenton,ST0744,,,,Customer picked up and installed themselves,,,0
