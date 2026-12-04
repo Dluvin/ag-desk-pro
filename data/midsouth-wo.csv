@@ -641,7 +641,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 10/12,Board Farms,Pit Farm,Blown fuse,ST0647,https://maps.app.goo.gl/jJM8UAbRupd9CSf37?g_st=ic,Hunter/Dylan,,Return to replace SRB,M5860,"$1,539",0
 10/ 12,Will Harbin,Scarbough loop (James Farm),Winterization both pivots,ST0648,https://maps.app.goo.gl/JMe61AGZEkP34uiA8,Dylan,,,,,0
 10/12,John Wilks,Tumbling Creek Pivot,Trying to plant wheat pivot keeps blowing fuses,ST0649,"(36.2203176, -88.5473397)",John,,,M5803,"$1,173",0
-10/14,Kenny Stewart,Multi,Winterize all pivots.  Clean out gearbox vents.,ST0650,,Dylan,,,,,0
+10/14,Kenny Stewart,Multi,Winterize all pivots.  Clean out gearbox vents.,ST0650,,Dylan,,,M5909,,0
 10/15,M&R Farms,Cypress,Winterize pivot and Replace overhang gasket,ST0651,https://maps.app.goo.gl/HJQic5s4LuZYoicL9,Build Crew and John,,,M5897,,0
 10/15,M&R Farms,Rust Rd,Winterize pivot,ST0652,https://maps.app.goo.gl/GzzT5XJ2VG1gpH9B8,John,,,M5898,,0
 10/15,Coates,All pivots (6),Winterize.  Be sure and clean out gearbox vents.,ST0653,,,,,,,0
@@ -714,7 +714,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/10,Lee Perkins,All Pivots (4 pivots on AgSense list),WInterize all pivots and flush overhangs,ST0720,,Randell,,$30 per tower plus $250 per overhang for flush out.,,,0
 11/10,Lee Perkins,Island Road,Wires pulled out at collector ring where pivot now makes full circle,ST0721,https://maps.app.goo.gl/CsSdVYbu5Mff8USdA?g_st=ic,,,,,,0
 11/10,Jon Barnes,Well 3,Install 10 inch  valves and tee and extend pipeline into slough,ST0722,,,,Need 10 inch TEE and J's,,,0
-11/11,Al Hughes,Turnpike TL,Disassemble and stack. Pick pipe to repipe T&L on Hwy 80,ST0723,,,"$14,660 plus parts(boots, gaskets, misc)",,,,0
+11/11,Al Hughes,Turnpike TL,Disassemble and stack. Pick pipe to repipe T&L on Hwy 80 and repipe Shaw Chapel,ST0723,,Build Crew,,,,,0
 11/13,Yarbro Farms,All Pivots,Fall Service,ST0724,,Brian/Dylan,,,,,0
 11/13,Tom Mann,Bradford (Bobby Mann Rd Full Circle),Sprinkler Upgrade - Move nozzles to the top with white pad R3000,ST0725,https://maps.app.goo.gl/2umjxFpsN4dQnhq19?g_st=ic,,$4783 Total,,,,0
 11/13,Tom Mann,Hill Pivot (Bobby Mann Rd Half Circle),Sprinkler Upgrade - Move nozzles to the top with white pad R3000,ST0726,https://maps.app.goo.gl/7PfAqsBNhMPkSvQJ8?g_st=ic,,$4282 Total,,,,0
@@ -723,7 +723,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/13,Waterfield,Simpson (in Sharon),"New poly lined re-pipe, new sprinklers",ST0729,https://maps.app.goo.gl/f6z5MRzD5k3Ms6736?g_st=ic,,,,,,0
 11/13,Waterfield,Behind Jake (Abbott),"PROJECT: Used pivot install with new poly re-pipe, well, concrete, elec install",ST0730,https://maps.app.goo.gl/GFzuUymaFePtVNa16?g_st=ic,,,,,,0
 11/13,James Moore,All pivots,Fall Service,ST0731,,Brian/Dylan,,,,,0
-11/14,TN Tractor/Jimmy Seals,Troy,Install high clearance kits (waiting on a number from TN Tractor),ST0732,,Build Crew,,,,,0
+11/14,TN Tractor/Jimmy Seals,Troy,Install high clearance kits (6),ST0732,,Build Crew,,,,,0
 11/14,INTERNAL,Clarksdale,Dissassemble and haul 7 tower Model 8000 back to Brownsville,ST0733,,Build Crew,,,,,0
 11/14,Clint Diggs,Whitlock West,Bent truss rods and v-jacks where span was hit with grain cart. Get estimate prior to repair,ST0734,,Brad/Build Crew,,,,,0
 11/14,Jon Barnes,Big River Bend,Fuel all tanks,ST0735,,,,Robert's Gibson invoice,,,0
@@ -748,7 +748,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/25,Bart Hunt,Williams Farm (Betty Robinson),Replace centerdrive and centerdrive power cord on tower 5,ST0754,,,,,,,0
 11/26,John Cloar,House,Electrical work to supply power to new pond well from his house shop building,ST0755,,Hunter,,,,,0
 11/26,Will Dement,House,Pipe burial from new well pump to pond with pond fill switch/eye,ST0756,,,,,,,0
-11/28,Jeremy Hopper,Shop,VFD error. Trying to pump duck water.,ST0757,,Rob,,,,,0
+11/28,Jeremy Hopper,Shop,VFD error. Trying to pump duck water.,ST0757,,Rob,,,M5908,"$11,372",0
 11/29,Matt Smith,All Pivots,Fall Service,ST0758,,Brian/Dylan,,,,,0
 11/29,Aubrey Perkins,Ed King,Fall Service,ST0759,,Brian/Dylan,,,,,0
 11/30/2026,Jack Finch,"#1,2,3,4",New contactors,ST0760,,Brian,53,"If they look new, do not replace",,,0
@@ -757,4 +757,6 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/30,Wade Davis,Paint rock,Replace Cornell pump on Thursday.,ST0763,2247 paint rock rd new johnsonville tn,Justin/John,,,,,0
 12/2,Warren Nunn,Chickasaw,Build new replacement engine power unit and install on trailer with fuel tank,ST0764,,,,,,,0
 12/2,Freeman Mann,River Hill,Install new sprinkler package,ST0765,,,,,,,0
-12/4,Dewayne Hendrix,Clinton Farm,Leaking underground riser at north T-L tow location,ST0766,https://maps.app.goo.gl/Nu8P7sRR6iuVqdQQ9?g_st=ic,,,,,,0
+12/4,Hendrix and Sons,Clinton Farm,Leaking underground riser at north T-L tow location,ST0766,https://maps.app.goo.gl/Nu8P7sRR6iuVqdQQ9?g_st=ic,,,,,,0
+12/4,Al & Trudy Hughes,Homeplace,PROJECT: New piot installation (Replace T-L with new 15 tower Valley),ST0767,,,,,,,0
+12/4,Hendrix and Sons,Hardester,"PROJECT: New Valley pivot to replace Reinke, new well pump and new powerunit",ST0768,,,,,,,0
