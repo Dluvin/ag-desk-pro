@@ -639,9 +639,9 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 10/9,T and H Farms,Multi,Winterization all pivots,ST0645,,Dylan,,All winterizations done- need to return to two different pivots to replace wheel gear,M5872,"$1,920",0
 10/12/26,Amberg Farms,Mulit,Winterization all pivots,ST0646,,Brian,,,M5871,"$1,960",0
 10/12,Board Farms,Pit Farm,Blown fuse,ST0647,https://maps.app.goo.gl/jJM8UAbRupd9CSf37?g_st=ic,Hunter/Dylan,,Return to replace SRB,M5860,"$1,539",0
-10/ 12,Will Harbin,Scarbough loop (James Farm),Winterization both pivots,ST0648,https://maps.app.goo.gl/JMe61AGZEkP34uiA8,Dylan,,,,,0
+10/ 12,Will Harbin,Scarbough loop (James Farm),Winterization both pivots,ST0648,https://maps.app.goo.gl/JMe61AGZEkP34uiA8,Dylan,,,M5910,$320,0
 10/12,John Wilks,Tumbling Creek Pivot,Trying to plant wheat pivot keeps blowing fuses,ST0649,"(36.2203176, -88.5473397)",John,,,M5803,"$1,173",0
-10/14,Kenny Stewart,Multi,Winterize all pivots.  Clean out gearbox vents.,ST0650,,Dylan,,,M5909,,0
+10/14,Kenny Stewart,Multi,Winterize all pivots.  Clean out gearbox vents.,ST0650,,Dylan,,,M5909,"$7,542",0
 10/15,M&R Farms,Cypress,Winterize pivot and Replace overhang gasket,ST0651,https://maps.app.goo.gl/HJQic5s4LuZYoicL9,Build Crew and John,,,M5897,,0
 10/15,M&R Farms,Rust Rd,Winterize pivot,ST0652,https://maps.app.goo.gl/GzzT5XJ2VG1gpH9B8,John,,,M5898,,0
 10/15,Coates,All pivots (6),Winterize.  Be sure and clean out gearbox vents.,ST0653,,,,,,,0
@@ -727,7 +727,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/14,INTERNAL,Clarksdale,Dissassemble and haul 7 tower Model 8000 back to Brownsville,ST0733,,Build Crew,,,,,0
 11/14,Clint Diggs,Whitlock West,Bent truss rods and v-jacks where span was hit with grain cart. Get estimate prior to repair,ST0734,,Brad/Build Crew,,,,,0
 11/14,Jon Barnes,Big River Bend,Fuel all tanks,ST0735,,,,Robert's Gibson invoice,,,0
-11/16,Joe Beaird,All Pivots 5 pivots,Winterize,ST0736,,John and Dylan,,,M5899,,0
+11/16,Joe Beaird,All Pivots 5 pivots,Winterize,ST0736,,John and Dylan,,,M5899,"$1,245",0
 11/16,David Schuessler,millington,Service genarator D.U. duck hole,ST0737,35.2671 -89.8925,ROB,,,M5888,"$1,025",0
 11/16,Roy Dillard Farms,Upper bottom,Pivot will not run more than 10 minutes,ST0738,,Hunter,,,M5891,,0
 11/16,Hunter Faulkner,Hwy22A at Jones Rd,Locate depth on underground wire burial,ST0739,,John,,,,,0
@@ -737,7 +737,7 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/19,Todd Coppage,Duck hole farm,Well motor needs replaced he believes,ST0743,https://maps.app.goo.gl/jNYibp7xVmf3Sjkc6?g_st=ic,Joe/Hunter,,Jason has pictures of the motor,M5896,,0
 11/19,J&S Migrators,Phillipy East,Replace alternator. Ordered from Napa in Trenton,ST0744,,,,Customer picked up and installed themselves,,,0
 11/19,Baier Farms,All pivots,Fall Service,ST0745,,Brian/Dylan,,,,,0
-11/20,Smithson Farms,All pivots,Fall Service,ST0746,,Brian/Dylan,,,,,0
+11/20,Smithson Farms,All pivots,Fall Service,ST0746,,Brian/Dylan,,,M5913,$840,0
 11/20,Skip Baskin,Gainesville Lane,Electrical and well installation (pivot already invoiced),ST0747,,,,,,,0
 11/20,Buck Creek Farm,Proctor Pump,"Replace shaft, impeller, 4 bearings.",ST0748,,Rob,,,,,0
 11/20,Jack Finch,Railroad #1,Not shutting down at barricade,ST0749,,Rich,,,,,0
@@ -749,8 +749,8 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 11/26,John Cloar,House,Electrical work to supply power to new pond well from his house shop building,ST0755,,Hunter,,,,,0
 11/26,Will Dement,House,Pipe burial from new well pump to pond with pond fill switch/eye,ST0756,,,,,,,0
 11/28,Jeremy Hopper,Shop,VFD error. Trying to pump duck water.,ST0757,,Rob,,,M5908,"$11,372",0
-11/29,Matt Smith,All Pivots,Fall Service,ST0758,,Brian/Dylan,,,,,0
-11/29,Aubrey Perkins,Ed King,Fall Service,ST0759,,Brian/Dylan,,,,,0
+11/29,Matt Smith,All Pivots,Fall Service,ST0758,,Brian/Dylan,,,M5912,$560,0
+11/29,Aubrey Perkins,Ed King,Fall Service,ST0759,,Brian/Dylan,,,M5911,$240,0
 11/30/2026,Jack Finch,"#1,2,3,4",New contactors,ST0760,,Brian,53,"If they look new, do not replace",,,0
 11/30/2026,Duke Veezey,Tatumville Duck Hole,Replace starter on power unit,ST0761,,Rich,,Napa invoice,,,0
 11/30,Todd Harper,Evans Place TL,1st Twr keeps going in bypass,ST0762,https://maps.app.goo.gl/HFHukixDNtMmYYMk8?g_st=ac,,,,,,0
@@ -760,3 +760,4 @@ date,customer,site,work,order_number,google_location,tech,est,comments,invoice_n
 12/4,Hendrix and Sons,Clinton Farm,Leaking underground riser at north T-L tow location,ST0766,https://maps.app.goo.gl/Nu8P7sRR6iuVqdQQ9?g_st=ic,,,,,,0
 12/4,Al & Trudy Hughes,Homeplace,PROJECT: New piot installation (Replace T-L with new 15 tower Valley),ST0767,,,,,,,0
 12/4,Hendrix and Sons,Hardester,"PROJECT: New Valley pivot to replace Reinke, new well pump and new powerunit",ST0768,,,,,,,0
+12/4,Hendrix and Sons,Pat Mann (Fulton Rd),Install new sprinkler package,ST0769,,,,,,,0
