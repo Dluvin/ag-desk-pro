@@ -69,3 +69,7 @@ export function calendarDays(monthStart: Date) {
 export function shiftMonth(monthStart: Date, delta: number) {
   return new Date(monthStart.getFullYear(), monthStart.getMonth() + delta, 1);
 }
+
+export function formatEasternDateTime(value: Date | string | number): string {
+  return new Date(value).toLocaleString("en-US", { timeZone: "America/New_York" });
+}

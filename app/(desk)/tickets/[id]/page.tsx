@@ -23,7 +23,7 @@ import { TicketOcrImport } from "@/components/TicketOcrImport";
 import { CollapsiblePanel } from "@/components/CollapsiblePanel";
 import { TicketTechnicianFields } from "@/components/TicketTechnicianFields";
 import { formatDuration, visitMinutes } from "@/lib/onsite";
-import { formatSchedule } from "@/lib/schedule";
+import { formatEasternDateTime, formatSchedule } from "@/lib/schedule";
 import { ScheduleDateTimeField } from "@/components/ScheduleDateTimeField";
 import { StoreSelect } from "@/components/StoreSelect";
 import { resolvedTicketStoreId, ticketStoreName } from "@/lib/stores";
@@ -225,8 +225,8 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
             <ul className="mt-3 space-y-1 text-sm text-stone-600">
               {ticket.siteVisits.map((visit) => (
                 <li key={visit.id}>
-                  {new Date(visit.startedAt).toLocaleString()} –{" "}
-                  {visit.endedAt ? new Date(visit.endedAt).toLocaleString() : t(locale, "ticket.onSiteNow")}
+                  {formatEasternDateTime(visit.startedAt)} –{" "}
+                  {visit.endedAt ? formatEasternDateTime(visit.endedAt) : t(locale, "ticket.onSiteNow")}
                   {visit.vehicleNumber ? ` · ${t(locale, "ticket.vehicle", { number: visit.vehicleNumber })}` : ""}
                 </li>
               ))}
@@ -330,7 +330,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
                 amount={part.quantity}
                 amountName="quantity"
                 amountLabel={t(locale, "ticket.quantity")}
-                loggedBy={`${part.user.name} · ${new Date(part.createdAt).toLocaleString()}`}
+                loggedBy={`${part.user.name} · ${formatEasternDateTime(part.createdAt)}`}
                 canEdit={canDispatch}
                 updateAction={updateTicketPartAction}
                 deleteAction={deleteTicketPartAction}
@@ -383,7 +383,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
                 amount={item.hours}
                 amountName="hours"
                 amountLabel={t(locale, "ticket.hours")}
-                loggedBy={`${item.user.name} · ${new Date(item.createdAt).toLocaleString()}`}
+                loggedBy={`${item.user.name} · ${formatEasternDateTime(item.createdAt)}`}
                 canEdit={canDispatch}
                 updateAction={updateTicketLaborAction}
                 deleteAction={deleteTicketLaborAction}
@@ -436,7 +436,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
                 amount={item.hours}
                 amountName="hours"
                 amountLabel={t(locale, "ticket.hours")}
-                loggedBy={`${item.user.name} · ${new Date(item.createdAt).toLocaleString()}`}
+                loggedBy={`${item.user.name} · ${formatEasternDateTime(item.createdAt)}`}
                 canEdit={canDispatch}
                 updateAction={updateTicketEquipmentAction}
                 deleteAction={deleteTicketEquipmentAction}
@@ -541,7 +541,7 @@ function TicketUpdateItem({
   return (
     <li className="rounded-lg border border-stone-200 bg-white p-3">
       <p className="text-xs text-stone-500">
-        {update.user.name} · {new Date(update.createdAt).toLocaleString()}
+        {update.user.name} · {formatEasternDateTime(update.createdAt)}
         {update.status ? ` · ${statusLabel(locale, update.status)}` : ""}
       </p>
       <p className="mt-1 whitespace-pre-wrap text-sm text-stone-800">{update.message}</p>

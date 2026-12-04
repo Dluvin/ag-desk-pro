@@ -320,9 +320,16 @@ async function upsertTicket(organizationId, storeId, userId, farmer, pivot, row)
   }
 
   if (existing) {
+    // Never touch status, assignment, closedAt or invoiceNumber on an existing ticket;
+    // only fill blank link/schedule fields so in-app changes survive reboots.
+    const backfill = {};
+    if (!existing.pivotId && data.pivotId) backfill.pivotId = data.pivotId;
+    if (!existing.storeId && data.storeId) backfill.storeId = data.storeId;
+    if (!existing.scheduledAt && data.scheduledAt) backfill.scheduledAt = data.scheduledAt;
+    if (Object.keys(backfill).length === 0) return "unchanged";
     await prisma.ticket.update({
       where: { id: existing.id },
-      data,
+      data: backfill,
     });
     return "updated";
   }
