@@ -194,6 +194,9 @@ export async function notifyTicketSms(input: {
     const staffRoles = [
       [ROLES.ADMIN, "admin"],
       [ROLES.MANAGER, "manager"],
+      [ROLES.STORE_MANAGER, "manager"],
+      [ROLES.SERVICE_MANAGER, "manager"],
+      [ROLES.PARTS_MANAGER, "manager"],
       [ROLES.SALESPERSON, "manager"],
       [ROLES.TECH_LEAD, "manager"],
       [ROLES.CLERICAL, "office"],

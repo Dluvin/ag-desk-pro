@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
 import {
   ROLES,
+  TITLED_MANAGER_ROLES,
   canEditStaffMember,
   canManageShopStaff,
   isShopStaff,
@@ -14,10 +15,40 @@ const ORG_ROLE_PREFIX = "orgrole:";
 /** Permission templates a dealership can attach to a custom role (not Admin). */
 export const ORG_ROLE_BASE_OPTIONS: Role[] = [
   ROLES.MANAGER,
+  ROLES.STORE_MANAGER,
+  ROLES.SERVICE_MANAGER,
+  ROLES.PARTS_MANAGER,
   ROLES.SALESPERSON,
   ROLES.TECH_LEAD,
   ROLES.CLERICAL,
   ROLES.TECHNICIAN,
+];
+
+/** Built-in titled manager roles seeded for every dealership. */
+export const DEFAULT_ORG_ROLES: ReadonlyArray<{
+  name: string;
+  baseRole: Role;
+  description: string;
+  sortOrder: number;
+}> = [
+  {
+    name: "Store Manager",
+    baseRole: ROLES.STORE_MANAGER,
+    description: "Store-level oversight — same access as Manager for now",
+    sortOrder: 10,
+  },
+  {
+    name: "Service Manager",
+    baseRole: ROLES.SERVICE_MANAGER,
+    description: "Service desk and dispatch — same access as Manager for now",
+    sortOrder: 11,
+  },
+  {
+    name: "Parts Manager",
+    baseRole: ROLES.PARTS_MANAGER,
+    description: "Parts and catalog — same access as Manager for now",
+    sortOrder: 12,
+  },
 ];
 
 export type OrgRoleRow = {
@@ -120,8 +151,47 @@ export async function resolveStaffRoleAssignment(
   return { role: parsed.role as Role, orgRoleId: null };
 }
 
-export async function listOrgRoles(organizationId: string, opts?: { activeOnly?: boolean }) {
+/** Ensure Store / Service / Parts Manager roles exist and stay wired to their permissions. */
+export async function ensureDefaultOrgRoles(organizationId: string) {
   await ensureOrgRoleSchema();
+  for (const role of DEFAULT_ORG_ROLES) {
+    const existing = await prisma.orgRole.findFirst({
+      where: { organizationId, name: role.name },
+      select: { id: true, baseRole: true, active: true },
+    });
+    if (!existing) {
+      await prisma.orgRole.create({
+        data: {
+          organizationId,
+          name: role.name,
+          baseRole: role.baseRole,
+          description: role.description,
+          sortOrder: role.sortOrder,
+          active: true,
+        },
+      });
+      continue;
+    }
+    if (existing.baseRole !== role.baseRole || !existing.active) {
+      await prisma.orgRole.update({
+        where: { id: existing.id },
+        data: {
+          baseRole: role.baseRole,
+          active: true,
+        },
+      });
+      if (existing.baseRole !== role.baseRole) {
+        await prisma.user.updateMany({
+          where: { organizationId, orgRoleId: existing.id },
+          data: { role: role.baseRole },
+        });
+      }
+    }
+  }
+}
+
+export async function listOrgRoles(organizationId: string, opts?: { activeOnly?: boolean }) {
+  await ensureDefaultOrgRoles(organizationId);
   return prisma.orgRole.findMany({
     where: {
       organizationId,
@@ -145,17 +215,23 @@ export function staffRoleSelectOptions(args: {
   locale?: Locale;
 }): StaffRoleOption[] {
   const { actorRole, assignableBaseRoles, orgRoles, locale = "en" } = args;
-  const system = assignableBaseRoles.map((role) => ({
-    value: role,
-    label: roleLabel(role, locale),
-    baseRole: role,
-    kind: "system" as const,
-  }));
+  // Titled manager permissions are assigned via seeded OrgRoles, not bare system values.
+  const titled = new Set<string>(TITLED_MANAGER_ROLES);
+  const system = assignableBaseRoles
+    .filter((role) => !titled.has(role))
+    .map((role) => ({
+      value: role,
+      label: roleLabel(role, locale),
+      baseRole: role,
+      kind: "system" as const,
+    }));
   const custom = orgRoles
     .filter((role) => role.active && canEditStaffMember(actorRole, role.baseRole))
     .map((role) => ({
       value: encodeOrgRoleAssignment(role.id),
-      label: `${role.name} (${roleLabel(role.baseRole, locale)})`,
+      label: titled.has(role.baseRole)
+        ? role.name
+        : `${role.name} (${roleLabel(role.baseRole, locale)})`,
       baseRole: role.baseRole,
       kind: "custom" as const,
     }));

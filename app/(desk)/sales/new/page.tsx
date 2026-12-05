@@ -34,7 +34,16 @@ export default async function NewSalePage() {
       where: {
         organizationId: session.organizationId,
         active: true,
-        role: { in: [ROLES.ADMIN, ROLES.MANAGER, ROLES.SALESPERSON] },
+        role: {
+          in: [
+            ROLES.ADMIN,
+            ROLES.MANAGER,
+            ROLES.STORE_MANAGER,
+            ROLES.SERVICE_MANAGER,
+            ROLES.PARTS_MANAGER,
+            ROLES.SALESPERSON,
+          ],
+        },
       },
       orderBy: { name: "asc" },
       select: { id: true, name: true, role: true },
@@ -48,6 +57,9 @@ export default async function NewSalePage() {
   const actorIsSalesman =
     actor?.role === ROLES.ADMIN ||
     actor?.role === ROLES.MANAGER ||
+    actor?.role === ROLES.STORE_MANAGER ||
+    actor?.role === ROLES.SERVICE_MANAGER ||
+    actor?.role === ROLES.PARTS_MANAGER ||
     actor?.role === ROLES.SALESPERSON;
 
   return (

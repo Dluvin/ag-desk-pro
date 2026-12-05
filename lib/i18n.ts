@@ -118,6 +118,9 @@ const EN_UI = {
 
   "role.ADMIN": "Company admin",
   "role.MANAGER": "Manager",
+  "role.STORE_MANAGER": "Store Manager",
+  "role.SERVICE_MANAGER": "Service Manager",
+  "role.PARTS_MANAGER": "Parts Manager",
   "role.SALESPERSON": "Sales Person",
   "role.TECH_LEAD": "Lead Technician",
   "role.CLERICAL": "Office/Clerical",
@@ -144,7 +147,7 @@ const EN_UI = {
 
   "roles.title": "Staff roles",
   "roles.intro":
-    "Create dealership roles with your own names. Each role uses a built-in permission template (manager, sales, lead tech, office, or staff tech).",
+    "Create dealership roles with your own names. Each role uses a built-in permission template (manager, store/service/parts manager, sales, lead tech, office, or staff tech).",
   "roles.empty": "No custom roles yet. Add one on the right.",
   "roles.create": "Create role",
   "roles.name": "Role name",
@@ -510,6 +513,9 @@ const ES_UI: Record<keyof typeof EN_UI, string> = {
 
   "role.ADMIN": "Administrador",
   "role.MANAGER": "Gerente",
+  "role.STORE_MANAGER": "Gerente de tienda",
+  "role.SERVICE_MANAGER": "Gerente de servicio",
+  "role.PARTS_MANAGER": "Gerente de piezas",
   "role.SALESPERSON": "Vendedor",
   "role.TECH_LEAD": "Técnico líder",
   "role.CLERICAL": "Oficina/Clerical",
@@ -536,7 +542,7 @@ const ES_UI: Record<keyof typeof EN_UI, string> = {
 
   "roles.title": "Roles del personal",
   "roles.intro":
-    "Cree roles del concesionario con sus propios nombres. Cada rol usa una plantilla de permisos (gerente, ventas, técnico líder, oficina o técnico).",
+    "Cree roles del concesionario con sus propios nombres. Cada rol usa una plantilla de permisos (gerente, gerente de tienda/servicio/piezas, ventas, técnico líder, oficina o técnico).",
   "roles.empty": "Aún no hay roles personalizados. Agregue uno a la derecha.",
   "roles.create": "Crear rol",
   "roles.name": "Nombre del rol",
@@ -816,6 +822,9 @@ export function priorityLabel(locale: Locale, priority: string) {
 export function roleMessageKey(role: string): MessageKey {
   if (role === "ADMIN") return "role.ADMIN";
   if (role === "MANAGER") return "role.MANAGER";
+  if (role === "STORE_MANAGER") return "role.STORE_MANAGER";
+  if (role === "SERVICE_MANAGER") return "role.SERVICE_MANAGER";
+  if (role === "PARTS_MANAGER") return "role.PARTS_MANAGER";
   if (role === "SALESPERSON") return "role.SALESPERSON";
   if (role === "TECH_LEAD") return "role.TECH_LEAD";
   if (role === "CLERICAL") return "role.CLERICAL";

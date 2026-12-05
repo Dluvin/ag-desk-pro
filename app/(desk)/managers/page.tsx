@@ -1,7 +1,14 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { ROLES, canDeleteRecords, canEditStaffMember, canImportStaff, staffRolesAssignableBy } from "@/lib/roles";
+import {
+  ROLES,
+  TITLED_MANAGER_ROLES,
+  canDeleteRecords,
+  canEditStaffMember,
+  canImportStaff,
+  staffRolesAssignableBy,
+} from "@/lib/roles";
 import { createManagerAction, deleteStaffAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { DeleteButton } from "@/components/DeleteButton";
@@ -32,7 +39,11 @@ export default async function ManagersPage({
   await ensureUserActiveColumn();
   const [managers, stores, vehicles, plan, seatCount, orgRoles] = await Promise.all([
     prisma.user.findMany({
-      where: { organizationId: session.organizationId, active: true, role: ROLES.MANAGER },
+      where: {
+        organizationId: session.organizationId,
+        active: true,
+        role: { in: [ROLES.MANAGER, ...TITLED_MANAGER_ROLES] },
+      },
       include: { store: true, orgRole: true },
       orderBy: { name: "asc" },
     }),

@@ -6,6 +6,9 @@ import type { NotifyRecipients } from "@/lib/notify-recipients";
 const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Company admin",
   MANAGER: "Manager",
+  STORE_MANAGER: "Store Manager",
+  SERVICE_MANAGER: "Service Manager",
+  PARTS_MANAGER: "Parts Manager",
   SALESPERSON: "Sales Person",
   TECH_LEAD: "Lead Technician",
   CLERICAL: "Office",

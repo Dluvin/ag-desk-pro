@@ -85,12 +85,21 @@ export default async function StaffPage({
   const showGps = entitlements?.gpsEnabled ?? true;
 
   const groups = [
-    { role: ROLES.ADMIN, title: t(locale, "staff.admins") },
-    { role: ROLES.MANAGER, title: t(locale, "staff.managers") },
-    { role: ROLES.SALESPERSON, title: t(locale, "staff.salespeople") },
-    { role: ROLES.TECH_LEAD, title: t(locale, "staff.techLeads") },
-    { role: ROLES.CLERICAL, title: t(locale, "staff.clerical") },
-    { role: ROLES.TECHNICIAN, title: t(locale, "staff.technicians") },
+    { role: ROLES.ADMIN, title: t(locale, "staff.admins"), matchRoles: [ROLES.ADMIN] },
+    {
+      role: ROLES.MANAGER,
+      title: t(locale, "staff.managers"),
+      matchRoles: [
+        ROLES.MANAGER,
+        ROLES.STORE_MANAGER,
+        ROLES.SERVICE_MANAGER,
+        ROLES.PARTS_MANAGER,
+      ],
+    },
+    { role: ROLES.SALESPERSON, title: t(locale, "staff.salespeople"), matchRoles: [ROLES.SALESPERSON] },
+    { role: ROLES.TECH_LEAD, title: t(locale, "staff.techLeads"), matchRoles: [ROLES.TECH_LEAD] },
+    { role: ROLES.CLERICAL, title: t(locale, "staff.clerical"), matchRoles: [ROLES.CLERICAL] },
+    { role: ROLES.TECHNICIAN, title: t(locale, "staff.technicians"), matchRoles: [ROLES.TECHNICIAN] },
   ].filter((group) => canEditStaffMember(session.role, group.role));
   const groupRole = staffGroupRole(query.group);
   const filteredGroups = groupRole ? groups.filter((group) => group.role === groupRole) : groups;
@@ -127,7 +136,9 @@ export default async function StaffPage({
           </p>
         ) : null}
         {visibleGroups.map((group) => {
-          const people = staff.filter((person) => person.role === group.role);
+          const people = staff.filter((person) =>
+            (group.matchRoles as string[]).includes(person.role),
+          );
           return (
             <section key={group.role} className="mt-8">
               <h2 className="font-display text-xl">{group.title}</h2>

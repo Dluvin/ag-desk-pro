@@ -85,12 +85,19 @@ export function parseStaffRole(value: string | undefined) {
   ) {
     return ROLES.TECHNICIAN;
   }
+  if (v === "store manager") {
+    return ROLES.STORE_MANAGER;
+  }
+  if (v === "service manager") {
+    return ROLES.SERVICE_MANAGER;
+  }
+  if (v === "parts manager") {
+    return ROLES.PARTS_MANAGER;
+  }
   if (
     v === "manager" ||
     v === "mgr" ||
     v === "office manager" ||
-    v === "parts manager" ||
-    v === "service manager" ||
     v === "well driller operations manager" ||
     v === "operations manager"
   ) {

@@ -1,6 +1,9 @@
 export const ROLES = {
   ADMIN: "ADMIN",
   MANAGER: "MANAGER",
+  STORE_MANAGER: "STORE_MANAGER",
+  SERVICE_MANAGER: "SERVICE_MANAGER",
+  PARTS_MANAGER: "PARTS_MANAGER",
   SALESPERSON: "SALESPERSON",
   TECH_LEAD: "TECH_LEAD",
   CLERICAL: "CLERICAL",
@@ -10,9 +13,17 @@ export const ROLES = {
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
+/** Titled manager permission bits — same desk access as MANAGER for now. */
+export const TITLED_MANAGER_ROLES: Role[] = [
+  ROLES.STORE_MANAGER,
+  ROLES.SERVICE_MANAGER,
+  ROLES.PARTS_MANAGER,
+];
+
 export const SHOP_STAFF_ROLES: Role[] = [
   ROLES.ADMIN,
   ROLES.MANAGER,
+  ...TITLED_MANAGER_ROLES,
   ROLES.SALESPERSON,
   ROLES.TECH_LEAD,
   ROLES.CLERICAL,
@@ -22,9 +33,19 @@ export const SHOP_STAFF_ROLES: Role[] = [
 /** Roles that can be assigned as lead/helper technicians on work orders. */
 export const FIELD_TECH_ROLES: Role[] = [ROLES.TECH_LEAD, ROLES.TECHNICIAN];
 
-/** Manager, Sales Person, and Tech Lead share the same desk permissions. */
+/** Manager-family roles share the same desk permissions (including titled managers). */
 export function isManagerLevel(role: string) {
-  return role === ROLES.MANAGER || role === ROLES.SALESPERSON || role === ROLES.TECH_LEAD;
+  return (
+    role === ROLES.MANAGER ||
+    role === ROLES.SALESPERSON ||
+    role === ROLES.TECH_LEAD ||
+    TITLED_MANAGER_ROLES.includes(role as Role)
+  );
+}
+
+/** Built-in Manager plus titled Store / Service / Parts Manager permissions. */
+export function isManagerFamilyRole(role: string) {
+  return role === ROLES.MANAGER || TITLED_MANAGER_ROLES.includes(role as Role);
 }
 
 export function isFieldTechRole(role: string) {
@@ -126,6 +147,7 @@ export function canEditStaffMember(actorRole: string, targetRole: string) {
   if (isManagerLevel(actorRole)) {
     return (
       targetRole === ROLES.MANAGER ||
+      TITLED_MANAGER_ROLES.includes(targetRole as Role) ||
       targetRole === ROLES.SALESPERSON ||
       targetRole === ROLES.TECH_LEAD ||
       targetRole === ROLES.CLERICAL ||
@@ -138,7 +160,14 @@ export function canEditStaffMember(actorRole: string, targetRole: string) {
 export function staffRolesAssignableBy(actorRole: string) {
   if (actorRole === ROLES.ADMIN) return [...SHOP_STAFF_ROLES];
   if (isManagerLevel(actorRole)) {
-    return [ROLES.MANAGER, ROLES.SALESPERSON, ROLES.TECH_LEAD, ROLES.CLERICAL, ROLES.TECHNICIAN];
+    return [
+      ROLES.MANAGER,
+      ...TITLED_MANAGER_ROLES,
+      ROLES.SALESPERSON,
+      ROLES.TECH_LEAD,
+      ROLES.CLERICAL,
+      ROLES.TECHNICIAN,
+    ];
   }
   return [];
 }

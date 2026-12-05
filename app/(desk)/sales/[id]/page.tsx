@@ -53,7 +53,16 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
       where: {
         organizationId: session.organizationId,
         active: true,
-        role: { in: [ROLES.ADMIN, ROLES.MANAGER, ROLES.SALESPERSON] },
+        role: {
+          in: [
+            ROLES.ADMIN,
+            ROLES.MANAGER,
+            ROLES.STORE_MANAGER,
+            ROLES.SERVICE_MANAGER,
+            ROLES.PARTS_MANAGER,
+            ROLES.SALESPERSON,
+          ],
+        },
       },
       orderBy: { name: "asc" },
       select: { id: true, name: true },

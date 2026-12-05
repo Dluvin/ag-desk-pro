@@ -95,6 +95,9 @@ export function isAssignedFieldTech(
 export function roleLabel(role: Role | string, locale: Locale = "en") {
   if (role === ROLES.ADMIN) return t(locale, "role.ADMIN");
   if (role === ROLES.MANAGER) return t(locale, "role.MANAGER");
+  if (role === ROLES.STORE_MANAGER) return t(locale, "role.STORE_MANAGER");
+  if (role === ROLES.SERVICE_MANAGER) return t(locale, "role.SERVICE_MANAGER");
+  if (role === ROLES.PARTS_MANAGER) return t(locale, "role.PARTS_MANAGER");
   if (role === ROLES.SALESPERSON) return t(locale, "role.SALESPERSON");
   if (role === ROLES.TECH_LEAD) return t(locale, "role.TECH_LEAD");
   if (role === ROLES.CLERICAL) return t(locale, "role.CLERICAL");
