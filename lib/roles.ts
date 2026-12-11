@@ -116,6 +116,27 @@ export function canViewStaffPresence(role: string) {
   return role === ROLES.ADMIN;
 }
 
+/**
+ * Live vehicle GPS across stores.
+ * Staff technicians only see trucks for their assigned (default) store;
+ * managers and higher keep org-wide / filterable visibility.
+ */
+export function canViewCrossStoreVehicleLocations(role: string) {
+  return role !== ROLES.TECHNICIAN;
+}
+
+/** Store filter for `/api/reveal/locations`. Technicians are locked to their store. */
+export function vehicleGpsStoreFilter(
+  role: string,
+  requestedStore: string,
+  ownStoreId: string | null | undefined,
+) {
+  if (canViewCrossStoreVehicleLocations(role)) return requestedStore;
+  if (ownStoreId) return ownStoreId;
+  // No assigned store → match nothing (do not fall back to all stores).
+  return "__technician_no_store__";
+}
+
 export function canAssignTickets(role: string) {
   return role === ROLES.ADMIN || isManagerLevel(role) || role === ROLES.CLERICAL;
 }
