@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-// Mirror parseCmdVehicle gps id / number preference without exporting internals.
+/** Mirror parseCmdVehicle field preference from live Reveal CMD samples. */
 function parseLikeReveal(item: Record<string, unknown>) {
   const name = String(
-    item.VehicleName || item.vehicleName || item.Name || item.name || "",
+    item.Name || item.name || item.VehicleName || item.vehicleName || item.DisplayName || "",
   ).trim();
   const vehicleNumber = String(item.VehicleNumber || item.vehicleNumber || "").trim();
   const registration = String(item.RegistrationNumber || item.registrationNumber || "").trim();
-  const otherId = String(item.Number || item.number || item.VehicleId || item.vehicleId || "").trim();
-  const ids = vehicleNumber ? [vehicleNumber, registration] : [name, otherId, registration];
+  const vehicleId = String(item.VehicleId || item.vehicleId || "").trim();
+  const ids = vehicleNumber ? [vehicleNumber, registration] : [vehicleId, registration];
   const seen = new Set<string>();
   const gpsIds: string[] = [];
   for (const value of ids) {
@@ -18,45 +18,47 @@ function parseLikeReveal(item: Record<string, unknown>) {
     seen.add(key);
     gpsIds.push(value);
   }
-  const number = vehicleNumber || name || registration || otherId;
+  const number = vehicleNumber || vehicleId || registration || name;
   if (!number) return null;
   return { number, name: name || number, gpsIds };
 }
 
-describe("Reveal vehicle number vs name preference", () => {
-  it("keeps Vehicle # as canonical and GPS key when present", () => {
+describe("Reveal CMD Name vs VehicleNumber vs VehicleId", () => {
+  it("keeps VehicleNumber for GPS and Name for display (Moultrie shape)", () => {
     const parsed = parseLikeReveal({
-      VehicleNumber: "T-12",
-      VehicleName: "Unit 12",
-      VehicleId: "263890643_abc",
+      VehicleNumber: "3664922",
+      Name: "Tilt Bed",
+      VehicleId: "3664922",
+      RegistrationNumber: "JN8V00",
     });
     assert.deepEqual(parsed, {
-      number: "T-12",
-      name: "Unit 12",
-      gpsIds: ["T-12"],
+      number: "3664922",
+      name: "Tilt Bed",
+      gpsIds: ["3664922", "JN8V00"],
     });
   });
 
-  it("prefers name over opaque VehicleId when Vehicle # is blank", () => {
+  it("uses Name for display and VehicleId for GPS when VehicleNumber is blank", () => {
     const parsed = parseLikeReveal({
-      VehicleName: "Moultrie 3",
-      VehicleId: "263890643_abc",
+      Name: "LO WADE WORK TRUCK",
+      RegistrationNumber: "DX04EF",
+      VehicleId: "6451253",
     });
     assert.deepEqual(parsed, {
-      number: "Moultrie 3",
-      name: "Moultrie 3",
-      gpsIds: ["Moultrie 3", "263890643_abc"],
+      number: "6451253",
+      name: "LO WADE WORK TRUCK",
+      gpsIds: ["6451253", "DX04EF"],
     });
   });
 
-  it("still tries VehicleId for GPS when name is also blank", () => {
+  it("does not put free-text Name into GPS ids when VehicleNumber is set", () => {
     const parsed = parseLikeReveal({
-      VehicleId: "263890643_abc",
+      VehicleNumber: "20-17",
+      Name: "KENWORTH",
+      VehicleId: "4934467",
     });
-    assert.deepEqual(parsed, {
-      number: "263890643_abc",
-      name: "263890643_abc",
-      gpsIds: ["263890643_abc"],
-    });
+    assert.equal(parsed?.number, "20-17");
+    assert.equal(parsed?.name, "KENWORTH");
+    assert.deepEqual(parsed?.gpsIds, ["20-17"]);
   });
 });

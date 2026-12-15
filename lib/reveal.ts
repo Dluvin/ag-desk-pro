@@ -406,18 +406,27 @@ async function mapPool<T>(items: T[], limit: number, worker: (item: T) => Promis
 
 function parseCmdVehicle(item: Record<string, unknown>): CmdVehicle | null {
   const row = flattenRevealItem(item);
-  const name =
-    pickString(row, ["VehicleName", "vehicleName", "Name", "name", "Description", "description", "DisplayName"]);
+  // CMD vehicles use Name for the human label; VehicleNumber / VehicleId for GPS paths.
+  const name = pickString(row, [
+    "Name",
+    "name",
+    "VehicleName",
+    "vehicleName",
+    "DisplayName",
+    "displayName",
+    "Description",
+    "description",
+  ]);
   const vehicleNumber = pickString(row, ["VehicleNumber", "vehicleNumber"]);
   const registration = pickString(row, ["RegistrationNumber", "registrationNumber"]);
-  const otherId = pickString(row, ["Number", "number", "VehicleId", "vehicleId"]);
-  // Vehicle Update GPS keys off Vehicle # when present. If Reveal left that blank, also try
-  // the display name and internal id — do not drop those trucks from GPS attempts.
+  const vehicleId = pickString(row, ["VehicleId", "vehicleId"]);
+  // Vehicle Update `/vehicles/{id}/location` accepts VehicleNumber when set. Free-text Name
+  // 404s; when VehicleNumber is blank, fall back to VehicleId (and registration), not Name.
   const gpsIds = uniqueIds(
-    vehicleNumber ? [vehicleNumber, registration] : [name, otherId, registration],
+    vehicleNumber ? [vehicleNumber, registration] : [vehicleId, registration],
   );
-  // Prefer Vehicle # when set; otherwise prefer Reveal name over an opaque VehicleId.
-  const number = vehicleNumber || name || registration || otherId;
+  // Stable stored id for tech assignment / GPS: VehicleNumber, else VehicleId.
+  const number = vehicleNumber || vehicleId || registration || name;
   if (!number) return null;
   return { number, name: name || number, gpsIds };
 }
