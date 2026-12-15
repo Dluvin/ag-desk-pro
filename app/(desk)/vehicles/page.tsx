@@ -8,7 +8,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { VehicleMapToggle } from "@/components/VehicleMapToggle";
 import { VehicleStoreSelect } from "@/components/VehicleStoreSelect";
 import { googleMapsPlaceUrl } from "@/lib/maps";
-import { fetchRevealLocationReport, loadRevealCreds, type RevealLocation } from "@/lib/reveal";
+import { fetchRevealLocationReport, orgHasAnyRevealConnection, type RevealLocation } from "@/lib/reveal";
 import { loadStoredRevealLocations, withDemoRevealMotion } from "@/lib/reveal-locations";
 import { loadOrgPlan } from "@/lib/org-plan";
 import { lockedPlanNotes, showVehicleGps } from "@/lib/plans";
@@ -62,7 +62,7 @@ export default async function VehiclesPage({
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
-    loadRevealCreds(session.organizationId).then(Boolean),
+    orgHasAnyRevealConnection(session.organizationId),
   ]);
 
   const techByVehicle = new Map(

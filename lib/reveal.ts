@@ -1,8 +1,21 @@
 import { prisma } from "./prisma";
 import { REVEAL_PLACE_CATEGORIES } from "./reveal-place-categories";
+import {
+  connectionForVehicleStore,
+  listOrgRevealConnections,
+  storeIdsWithRevealConnection,
+  type RevealConnection,
+} from "./reveal-connections";
+import {
+  REVEAL_EU,
+  REVEAL_US,
+  normalizeRevealAppId,
+  revealCredsCacheKey,
+  type RevealCreds,
+} from "./reveal-creds";
 
-export const REVEAL_US = "https://fim.api.us.fleetmatics.com";
-export const REVEAL_EU = "https://fim.api.eu.fleetmatics.com";
+export { REVEAL_EU, REVEAL_US, normalizeRevealAppId };
+export type { RevealCreds };
 
 export type RevealVehicleInfo = {
   number: string;
@@ -19,13 +32,6 @@ export type RevealLocation = {
   updatedAt?: string;
   displayState?: string;
   address?: string;
-};
-
-type RevealCreds = {
-  appId: string;
-  username: string;
-  password: string;
-  baseUrl: string;
 };
 
 const tokenCache = new Map<string, { token: string; expiresAt: number }>();
@@ -239,14 +245,6 @@ export function orgHasRevealCreds(org: {
   return Boolean(org.revealAppId && org.revealUsername && org.revealPassword);
 }
 
-export function normalizeRevealAppId(raw: string) {
-  let value = raw.trim().replace(/^["']+|["']+$/g, "");
-  const fromHeader = value.match(/atmosphere_app_id\s*=\s*([^,]+)/i);
-  if (fromHeader) value = fromHeader[1].trim();
-  value = value.replace(/,?\s*Bearer\s+\S[\s\S]*$/i, "").trim();
-  return value;
-}
-
 export async function loadRevealCreds(organizationId: string): Promise<RevealCreds | null> {
   const org = await prisma.organization.findUnique({ where: { id: organizationId } });
   if (!org) return null;
@@ -255,7 +253,17 @@ export async function loadRevealCreds(organizationId: string): Promise<RevealCre
   const password = org.revealPassword || process.env.REVEAL_PASSWORD || "";
   const baseUrl = (org.revealBaseUrl || process.env.REVEAL_BASE_URL || REVEAL_US).replace(/\/$/, "");
   if (!appId || !username || !password) return null;
-  return { appId, username, password, baseUrl };
+  return { mode: "legacy", appId, username, password, baseUrl };
+}
+
+/** True when the org default and/or any store-scoped REVEAL_CONN_* login is configured. */
+export async function orgHasAnyRevealConnection(organizationId: string) {
+  const connections = await listOrgRevealConnections(organizationId, loadRevealCreds);
+  return connections.length > 0;
+}
+
+export async function listRevealConnectionsForOrg(organizationId: string) {
+  return listOrgRevealConnections(organizationId, loadRevealCreds);
 }
 
 function atmosphere(appId: string, token: string) {
@@ -283,8 +291,9 @@ function parseToken(raw: string, json: unknown) {
   return stripped || null;
 }
 
-async function getToken(creds: RevealCreds) {
-  const cached = tokenCache.get(creds.username);
+async function getLegacyToken(creds: Extract<RevealCreds, { mode: "legacy" }>) {
+  const cacheKey = revealCredsCacheKey(creds);
+  const cached = tokenCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now() + 60_000) return cached.token;
 
   const attempts: { Accept: string }[] = [{ Accept: "application/json" }, { Accept: "text/plain" }];
@@ -304,7 +313,7 @@ async function getToken(creds: RevealCreds) {
     }
     const token = parseToken(raw, json);
     if (token) {
-      tokenCache.set(creds.username, { token, expiresAt: Date.now() + 18 * 60_000 });
+      tokenCache.set(cacheKey, { token, expiresAt: Date.now() + 18 * 60_000 });
       return token;
     }
     lastError = "Reveal token response was empty.";
@@ -312,12 +321,51 @@ async function getToken(creds: RevealCreds) {
   throw new Error(lastError);
 }
 
+async function getClientCredentialsToken(creds: Extract<RevealCreds, { mode: "client_credentials" }>) {
+  const cacheKey = revealCredsCacheKey(creds);
+  const cached = tokenCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now() + 60_000) return cached.token;
+
+  const body = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: creds.clientId,
+    client_secret: creds.clientSecret,
+    audience: creds.audience,
+  });
+  const res = await fetch(creds.tokenUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    body,
+    cache: "no-store",
+  });
+  const { raw, json } = await readBody(res);
+  if (!res.ok) {
+    throw new Error(`Reveal OAuth token failed (${res.status}): ${raw.slice(0, 280) || res.statusText}`);
+  }
+  const token = parseToken(raw, json);
+  if (!token) throw new Error("Reveal OAuth token response was empty.");
+  const record = asRecord(json);
+  const expiresIn = record ? pickNumber(record, ["expires_in", "expiresIn"]) : null;
+  const ttlMs = expiresIn && expiresIn > 120 ? (expiresIn - 60) * 1000 : 18 * 60_000;
+  tokenCache.set(cacheKey, { token, expiresAt: Date.now() + ttlMs });
+  return token;
+}
+
+async function getToken(creds: RevealCreds) {
+  return creds.mode === "client_credentials" ? getClientCredentialsToken(creds) : getLegacyToken(creds);
+}
+
+function authorizationHeader(creds: RevealCreds, token: string) {
+  if (creds.mode === "client_credentials") return `Bearer ${token}`;
+  return atmosphere(creds.appId, token);
+}
+
 async function revealFetch(creds: RevealCreds, path: string, init?: RequestInit) {
   const token = await getToken(creds);
   const res = await fetch(`${creds.baseUrl}${path}`, {
     ...init,
     headers: {
-      Authorization: atmosphere(creds.appId, token),
+      Authorization: authorizationHeader(creds, token),
       Accept: "application/json",
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...init?.headers,
@@ -370,12 +418,18 @@ function parseCmdVehicle(item: Record<string, unknown>): CmdVehicle | null {
 }
 
 export async function listRevealVehicles(organizationId: string): Promise<RevealVehicleInfo[]> {
-  return (await listRevealVehicleRecords(organizationId)).map(({ number, name }) => ({ number, name }));
+  const connections = await listRevealConnectionsForOrg(organizationId);
+  if (connections.length === 0) throw new Error("Verizon Connect Reveal is not configured.");
+  const byNumber = new Map<string, RevealVehicleInfo>();
+  for (const conn of connections) {
+    for (const vehicle of await listRevealVehicleRecords(conn.creds)) {
+      byNumber.set(locationKey(vehicle.number), { number: vehicle.number, name: vehicle.name });
+    }
+  }
+  return [...byNumber.values()];
 }
 
-async function listRevealVehicleRecords(organizationId: string) {
-  const creds = await loadRevealCreds(organizationId);
-  if (!creds) throw new Error("Verizon Connect Reveal is not configured.");
+async function listRevealVehicleRecords(creds: RevealCreds) {
   const json = await revealFetch(creds, "/cmd/v1/vehicles");
   const fromList = asList(json).map(parseCmdVehicle).filter((item): item is NonNullable<typeof item> => Boolean(item));
   const byNumber = new Map(fromList.map((vehicle) => [locationKey(vehicle.number), vehicle]));
@@ -424,88 +478,143 @@ export async function storedRevealVehicles(organizationId: string): Promise<Reve
   }
 }
 
-export async function syncRevealVehicles(organizationId: string): Promise<RevealVehicleInfo[]> {
-  const live = await listRevealVehicleRecords(organizationId);
-  const byName = new Map<string, (typeof live)[number]>();
+function dedupeLiveVehicles(live: CmdVehicle[]) {
+  const byName = new Map<string, CmdVehicle>();
   for (const vehicle of live) {
     const key = locationKey(vehicle.name || vehicle.number);
     const previous = byName.get(key);
     if (!previous || vehicle.gpsIds.length > previous.gpsIds.length) byName.set(key, vehicle);
   }
-  const unique = [...byName.values()];
+  return [...byName.values()];
+}
+
+function vehicleOwnedByConnection(
+  row: { storeId: string | null },
+  conn: RevealConnection,
+  scopedStoreIds: Set<string>,
+) {
+  if (conn.storeId) return row.storeId === conn.storeId;
+  // Default org connection owns unassigned trucks and stores without their own Reveal login.
+  return !row.storeId || !scopedStoreIds.has(row.storeId);
+}
+
+export async function syncRevealVehicles(organizationId: string): Promise<RevealVehicleInfo[]> {
+  const connections = await listRevealConnectionsForOrg(organizationId);
+  if (connections.length === 0) throw new Error("Verizon Connect Reveal is not configured.");
+
+  const scopedStoreIds = storeIdsWithRevealConnection(connections);
   const syncedAt = new Date();
+  const keepIds = new Set<string>();
+
   await prisma.$transaction(async (tx) => {
-    const existing = await tx.revealVehicle.findMany({ where: { organizationId } });
-    const keepIds = new Set<string>();
+    let existing = await tx.revealVehicle.findMany({ where: { organizationId } });
 
-    for (const vehicle of unique) {
-      const byNumber = existing.find(
-        (row) => !keepIds.has(row.id) && locationKey(row.number) === locationKey(vehicle.number),
-      );
-      const byExistingName = existing.find(
-        (row) => !keepIds.has(row.id) && locationKey(row.name) === locationKey(vehicle.name),
-      );
-      const row = byNumber ?? byExistingName;
-      if (!row) {
-        const created = await tx.revealVehicle.create({
-          data: {
-            organizationId,
-            number: vehicle.number,
-            name: vehicle.name,
-            active: true,
-            syncedAt,
-          },
-        });
-        keepIds.add(created.id);
-        continue;
-      }
+    for (const conn of connections) {
+      const unique = dedupeLiveVehicles(await listRevealVehicleRecords(conn.creds));
+      const owned = existing.filter((row) => vehicleOwnedByConnection(row, conn, scopedStoreIds));
 
-      keepIds.add(row.id);
-      const oldNumber = row.number;
-      if (oldNumber !== vehicle.number) {
-        const clash = existing.find(
-          (other) => other.id !== row.id && locationKey(other.number) === locationKey(vehicle.number),
+      for (const vehicle of unique) {
+        const byNumber = owned.find(
+          (row) => !keepIds.has(row.id) && locationKey(row.number) === locationKey(vehicle.number),
         );
-        if (clash) {
-          keepIds.add(clash.id);
-          keepIds.delete(row.id);
-          await tx.revealVehicle.delete({ where: { id: row.id } });
-          await tx.revealVehicle.update({
-            where: { id: clash.id },
+        const byExistingName = owned.find(
+          (row) => !keepIds.has(row.id) && locationKey(row.name) === locationKey(vehicle.name),
+        );
+        // Never steal a truck that belongs to another Reveal connection.
+        const clashOther = existing.find(
+          (row) =>
+            !vehicleOwnedByConnection(row, conn, scopedStoreIds) &&
+            locationKey(row.number) === locationKey(vehicle.number),
+        );
+        if (clashOther) continue;
+
+        const row = byNumber ?? byExistingName;
+        if (!row) {
+          const created = await tx.revealVehicle.create({
             data: {
+              organizationId,
               number: vehicle.number,
               name: vehicle.name,
               active: true,
               syncedAt,
-              showOnMap: row.showOnMap,
-              storeId: clash.storeId ?? row.storeId,
+              storeId: conn.storeId,
             },
+          });
+          keepIds.add(created.id);
+          existing = [...existing, created];
+          continue;
+        }
+
+        keepIds.add(row.id);
+        const oldNumber = row.number;
+        const nextStoreId = conn.storeId ?? row.storeId;
+        if (oldNumber !== vehicle.number) {
+          const clash = owned.find(
+            (other) => other.id !== row.id && locationKey(other.number) === locationKey(vehicle.number),
+          );
+          if (clash) {
+            keepIds.add(clash.id);
+            keepIds.delete(row.id);
+            await tx.revealVehicle.delete({ where: { id: row.id } });
+            existing = existing.filter((item) => item.id !== row.id);
+            await tx.revealVehicle.update({
+              where: { id: clash.id },
+              data: {
+                number: vehicle.number,
+                name: vehicle.name,
+                active: true,
+                syncedAt,
+                showOnMap: row.showOnMap,
+                storeId: conn.storeId ?? clash.storeId ?? row.storeId,
+              },
+            });
+          } else {
+            await tx.revealVehicle.update({
+              where: { id: row.id },
+              data: {
+                number: vehicle.number,
+                name: vehicle.name,
+                active: true,
+                syncedAt,
+                storeId: nextStoreId,
+              },
+            });
+          }
+          await tx.user.updateMany({
+            where: { organizationId, revealVehicleNumber: oldNumber },
+            data: { revealVehicleNumber: vehicle.number },
+          });
+          await tx.siteVisit.updateMany({
+            where: { vehicleNumber: oldNumber, ticket: { organizationId } },
+            data: { vehicleNumber: vehicle.number },
           });
         } else {
           await tx.revealVehicle.update({
             where: { id: row.id },
-            data: { number: vehicle.number, name: vehicle.name, active: true, syncedAt },
+            data: {
+              name: vehicle.name,
+              active: true,
+              syncedAt,
+              ...(conn.storeId ? { storeId: conn.storeId } : {}),
+            },
           });
         }
-        await tx.user.updateMany({
-          where: { organizationId, revealVehicleNumber: oldNumber },
-          data: { revealVehicleNumber: vehicle.number },
-        });
-        await tx.siteVisit.updateMany({
-          where: { vehicleNumber: oldNumber, ticket: { organizationId } },
-          data: { vehicleNumber: vehicle.number },
-        });
-      } else {
-        await tx.revealVehicle.update({
-          where: { id: row.id },
-          data: { name: vehicle.name, active: true, syncedAt },
-        });
       }
     }
 
-    await tx.revealVehicle.deleteMany({
-      where: { organizationId, ...(keepIds.size > 0 ? { id: { notIn: [...keepIds] } } : {}) },
+    // Drop only trucks that still belong to a configured connection but were missing from that login's list.
+    const removable = existing.filter((row) => {
+      if (keepIds.has(row.id)) return false;
+      if (row.storeId && scopedStoreIds.has(row.storeId)) {
+        return connections.some((conn) => conn.storeId === row.storeId);
+      }
+      return connections.some((conn) => conn.key === "default");
     });
+    if (removable.length > 0) {
+      await tx.revealVehicle.deleteMany({
+        where: { organizationId, id: { in: removable.map((row) => row.id) } },
+      });
+    }
   });
   return storedRevealVehicles(organizationId);
 }
@@ -585,43 +694,21 @@ export async function fetchRevealLocations(
   return (await fetchRevealLocationReport(organizationId, vehicleNumbers)).locations;
 }
 
-export async function fetchRevealLocationReport(
-  organizationId: string,
-  vehicleNumbers?: string[],
+async function fetchRevealLocationReportForCreds(
+  creds: RevealCreds,
+  numbers: string[],
+  catalog: { number: string; name: string }[],
 ): Promise<{
   locations: RevealLocation[];
   errors: string[];
   requested: number;
   withoutVehicleNumber: string[];
 }> {
-  const creds = await loadRevealCreds(organizationId);
-  if (!creds) throw new Error("Verizon Connect Reveal is not configured.");
-
-  let numbers = (vehicleNumbers ?? []).filter(Boolean);
-  if (numbers.length === 0) {
-    const stored = await storedRevealVehicles(organizationId);
-    if (stored.length > 0) {
-      numbers = stored.map((vehicle) => vehicle.number);
-    } else {
-      try {
-        numbers = (await listRevealVehicles(organizationId)).map((vehicle) => vehicle.number);
-      } catch (error) {
-        const mapped = await prisma.user.findMany({
-          where: { organizationId, revealVehicleNumber: { not: null } },
-          select: { revealVehicleNumber: true },
-        });
-        numbers = mapped.map((user) => user.revealVehicleNumber).filter((value): value is string => Boolean(value));
-        if (numbers.length === 0) throw error;
-      }
-    }
-  }
   if (numbers.length === 0) return { locations: [], errors: [], requested: 0, withoutVehicleNumber: [] };
 
-  const stored = await storedRevealVehicles(organizationId);
-  const catalog = stored.length > 0 ? stored : numbers.map((number) => ({ number, name: number }));
   let live: CmdVehicle[] = [];
   try {
-    live = await listRevealVehicleRecords(organizationId);
+    live = await listRevealVehicleRecords(creds);
   } catch {
     live = [];
   }
@@ -637,7 +724,7 @@ export async function fetchRevealLocationReport(
     live.length > 0
       ? fromLive.length > 0
         ? fromLive
-        : live
+        : live.filter((vehicle) => wanted.has(locationKey(vehicle.number)) || wanted.has(locationKey(vehicle.name)))
       : numbers.map((number) => {
           const hit = catalog.find((vehicle) => locationKey(vehicle.number) === locationKey(number));
           return { number, name: hit?.name || number, gpsIds: uniqueIds([number]) };
@@ -648,7 +735,6 @@ export async function fetchRevealLocationReport(
 
   const parsed: RevealLocation[] = [];
   const errors: string[] = [];
-  let gotAny = false;
   let notFoundCount = 0;
 
   try {
@@ -661,10 +747,7 @@ export async function fetchRevealLocationReport(
             body: JSON.stringify(ids),
           });
           const bulk = locationsFromPayload(json, []);
-          if (bulk.length > 0) {
-            gotAny = true;
-            parsed.push(...bulk);
-          }
+          if (bulk.length > 0) parsed.push(...bulk);
         } catch {
           continue;
         }
@@ -689,38 +772,131 @@ export async function fetchRevealLocationReport(
     );
     got.forEach((result) => {
       if (result.location) {
-        gotAny = true;
         parsed.push(result.location);
-      } else {
-        if (result.notFound) notFoundCount += 1;
-        else if (result.error && errors.length < 2) errors.push(result.error.slice(0, 220));
+      } else if (result.notFound) {
+        notFoundCount += 1;
+      } else if (result.error && errors.length < 2) {
+        errors.push(result.error.slice(0, 220));
       }
     });
   }
 
   const locations = matchLocationsToCatalog(parsed, catalog);
 
-  errors.length = 0;
+  const summary: string[] = [];
   if (withoutGpsId.length > 0) {
-    errors.push(
+    summary.push(
       `${withoutGpsId.length} truck${withoutGpsId.length === 1 ? "" : "s"} ${withoutGpsId.length === 1 ? "has" : "have"} no Vehicle # in Reveal, so Vehicle Update cannot locate them. Fill Vehicle Number, then Refresh from Verizon.`,
     );
   }
   if (withGpsId.length > 0 && locations.length < withGpsId.length) {
-    errors.push(
+    summary.push(
       `GPS for ${locations.length} of ${withGpsId.length} trucks that have a Vehicle #.${
         notFoundCount ? ` ${notFoundCount} still returned 404.` : ""
       }`,
     );
   } else if (withGpsId.length === 0 && locations.length === 0 && withoutGpsId.length === 0) {
-    errors.push("Vehicle Update API v1 did not return GPS.");
+    summary.push("Vehicle Update API v1 did not return GPS.");
   }
 
   return {
     locations,
-    errors,
+    errors: summary,
     requested: jobs.length,
     withoutVehicleNumber: withoutGpsId.map((job) => job.name || job.number),
+  };
+}
+
+export async function fetchRevealLocationReport(
+  organizationId: string,
+  vehicleNumbers?: string[],
+): Promise<{
+  locations: RevealLocation[];
+  errors: string[];
+  requested: number;
+  withoutVehicleNumber: string[];
+}> {
+  const connections = await listRevealConnectionsForOrg(organizationId);
+  if (connections.length === 0) throw new Error("Verizon Connect Reveal is not configured.");
+
+  let numbers = (vehicleNumbers ?? []).filter(Boolean);
+  const storedRows = await prisma.revealVehicle.findMany({
+    where: { organizationId, active: true },
+    select: { number: true, name: true, storeId: true },
+    orderBy: { name: "asc" },
+  });
+  if (numbers.length === 0) {
+    if (storedRows.length > 0) {
+      numbers = storedRows.map((vehicle) => vehicle.number);
+    } else {
+      try {
+        numbers = (await listRevealVehicles(organizationId)).map((vehicle) => vehicle.number);
+      } catch (error) {
+        const mapped = await prisma.user.findMany({
+          where: { organizationId, revealVehicleNumber: { not: null } },
+          select: { revealVehicleNumber: true },
+        });
+        numbers = mapped.map((user) => user.revealVehicleNumber).filter((value): value is string => Boolean(value));
+        if (numbers.length === 0) throw error;
+      }
+    }
+  }
+  if (numbers.length === 0) return { locations: [], errors: [], requested: 0, withoutVehicleNumber: [] };
+
+  const catalog = storedRows.length > 0
+    ? storedRows.map(({ number, name }) => ({ number, name }))
+    : numbers.map((number) => ({ number, name: number }));
+  const scopedStoreIds = storeIdsWithRevealConnection(connections);
+  const wanted = new Set(numbers.map(locationKey));
+  const rowsForNumbers = storedRows.filter((row) => wanted.has(locationKey(row.number)));
+
+  const groups = new Map<string, { conn: RevealConnection; numbers: string[] }>();
+  for (const conn of connections) {
+    groups.set(conn.key, { conn, numbers: [] });
+  }
+  const defaultGroup = groups.get("default") ?? (connections[0] ? groups.get(connections[0].key) : null);
+
+  for (const number of numbers) {
+    const row = rowsForNumbers.find((item) => locationKey(item.number) === locationKey(number));
+    const conn = connectionForVehicleStore(connections, row?.storeId) ?? defaultGroup?.conn;
+    if (!conn) continue;
+    // If stored row points at a scoped store but that connection is missing, skip rather than hitting the wrong account.
+    if (row?.storeId && scopedStoreIds.has(row.storeId) && conn.storeId !== row.storeId) continue;
+    groups.get(conn.key)?.numbers.push(number);
+  }
+
+  // Numbers with no stored row go to the default connection when present.
+  for (const number of numbers) {
+    const already = [...groups.values()].some((group) =>
+      group.numbers.some((item) => locationKey(item) === locationKey(number)),
+    );
+    if (already) continue;
+    if (defaultGroup) defaultGroup.numbers.push(number);
+  }
+
+  const locations: RevealLocation[] = [];
+  const errors: string[] = [];
+  const withoutVehicleNumber: string[] = [];
+  let requested = 0;
+
+  for (const group of groups.values()) {
+    if (group.numbers.length === 0) continue;
+    const report = await fetchRevealLocationReportForCreds(group.conn.creds, group.numbers, catalog);
+    locations.push(...report.locations);
+    requested += report.requested;
+    withoutVehicleNumber.push(...report.withoutVehicleNumber);
+    for (const line of report.errors) {
+      const label = group.conn.key === "default" ? "" : `[${group.conn.storeName || group.conn.key}] `;
+      errors.push(`${label}${line}`);
+    }
+  }
+
+  const deduped = matchLocationsToCatalog(locations, catalog);
+  return {
+    locations: deduped,
+    errors,
+    requested,
+    withoutVehicleNumber: [...new Set(withoutVehicleNumber)],
   };
 }
 
@@ -992,8 +1168,15 @@ export async function fetchRevealGpsHistory(
   start: Date,
   end: Date,
 ): Promise<RevealHistoryPoint[]> {
-  const creds = await loadRevealCreds(organizationId);
-  if (!creds) throw new Error("Verizon Connect Reveal is not configured.");
+  const connections = await listRevealConnectionsForOrg(organizationId);
+  if (connections.length === 0) throw new Error("Verizon Connect Reveal is not configured.");
+  const stored = await prisma.revealVehicle.findFirst({
+    where: { organizationId, number: vehicleNumber },
+    select: { storeId: true },
+  });
+  const conn = connectionForVehicleStore(connections, stored?.storeId);
+  if (!conn) throw new Error("Verizon Connect Reveal is not configured.");
+  const creds = conn.creds;
   if (!(start instanceof Date) || !(end instanceof Date) || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     throw new Error("GPS history needs a valid start and end time.");
   }

@@ -153,6 +153,8 @@ model Store {
   name           String
   address        String?
   phone          String?
+  /** Optional Reveal connection key (e.g. "moultrie") → REVEAL_CONN_<KEY>_* env secrets. */
+  revealConnectionKey String?
   createdAt      DateTime     @default(now())
   farmers        Farmer[]
   users          User[]

@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { fetchRevealLocations, loadRevealCreds } from "./reveal";
+import { fetchRevealLocations, orgHasAnyRevealConnection } from "./reveal";
 import { loadStoredRevealLocations, withDemoRevealMotion } from "./reveal-locations";
 import { syncOnsiteVisits } from "./onsite";
 import type { MapPin } from "./map-pins";
@@ -18,9 +18,9 @@ export async function getRevealMapSnapshot(
   if (!org) {
     return { configured: false, pins: [], error: null };
   }
-  const creds = await loadRevealCreds(organizationId);
-  const stored = creds ? [] : await loadStoredRevealLocations(organizationId);
-  if (!creds && stored.length === 0) {
+  const configured = await orgHasAnyRevealConnection(organizationId);
+  const stored = configured ? [] : await loadStoredRevealLocations(organizationId);
+  if (!configured && stored.length === 0) {
     return { configured: false, pins: [], error: null };
   }
 
@@ -39,7 +39,7 @@ export async function getRevealMapSnapshot(
         .map((tech) => [tech.revealVehicleNumber as string, tech]),
     );
 
-    const locations = creds
+    const locations = configured
       ? await fetchRevealLocations(organizationId)
       : withDemoRevealMotion(stored);
     const mapSettings = await prisma.revealVehicle.findMany({

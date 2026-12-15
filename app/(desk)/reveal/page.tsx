@@ -2,7 +2,14 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ROLES } from "@/lib/roles";
-import { REVEAL_EU, loadRevealCreds, storedRevealVehicles } from "@/lib/reveal";
+import {
+  REVEAL_EU,
+  listRevealConnectionsForOrg,
+  loadRevealCreds,
+  orgHasAnyRevealConnection,
+  storedRevealVehicles,
+} from "@/lib/reveal";
+import { revealConnectionEnvNames } from "@/lib/reveal-connections";
 import { backfillRevealOnsiteHistoryAction, saveRevealSettingsAction } from "@/lib/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { RevealTestForm } from "@/components/RevealTestForm";
@@ -48,8 +55,12 @@ export default async function RevealSettingsPage() {
   if (qbConnectorOn) await ensureQbItemSchema();
   const catalog = qbConnectorOn ? await catalogSyncStatus(session.organizationId) : null;
 
-  const configured = gpsOn ? Boolean(await loadRevealCreds(session.organizationId)) : false;
+  const configured = gpsOn ? await orgHasAnyRevealConnection(session.organizationId) : false;
+  const defaultConfigured = gpsOn ? Boolean(await loadRevealCreds(session.organizationId)) : false;
+  const connections = gpsOn ? await listRevealConnectionsForOrg(session.organizationId) : [];
+  const storeConnections = connections.filter((conn) => conn.key !== "default");
   const vehicles = configured ? await storedRevealVehicles(session.organizationId) : [];
+  const moultrieEnv = revealConnectionEnvNames("moultrie");
 
   return (
     <div className="max-w-3xl">
@@ -101,6 +112,30 @@ export default async function RevealSettingsPage() {
             history ({`GET /vehicles/{number}/status/history`}) matched to pivot/asset pins. The
             identifier is Vehicle Number, not the name on the live map.
           </p>
+
+          <p className="mt-3 text-sm text-stone-600">
+            Default login below is for Unadilla and other stores that share one Reveal account. A second
+            Reveal account for one store (for example Moultrie) uses separate env secrets and does not
+            replace these values.
+          </p>
+          {storeConnections.length > 0 ? (
+            <ul className="mt-3 space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-950">
+              {storeConnections.map((conn) => (
+                <li key={conn.key}>
+                  Extra connection <span className="font-medium">{conn.key}</span>
+                  {conn.storeName ? ` → ${conn.storeName}` : ""} is configured.
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-700">
+              Moultrie second login (optional): set{" "}
+              <code className="text-xs">{moultrieEnv.clientId}</code> and{" "}
+              <code className="text-xs">{moultrieEnv.clientSecret}</code> on Render (or Cursor app
+              secrets). Those are the Marketplace Client ID and Client Secret — no App ID for this
+              path. Leave the default form below unchanged for Unadilla and other stores.
+            </p>
+          )}
 
           <ActionForm action={saveRevealSettingsAction} className="mt-6 space-y-3 rounded-xl border border-stone-200 bg-white p-4">
             <label className="block text-sm font-medium">
@@ -166,7 +201,7 @@ export default async function RevealSettingsPage() {
             </button>
           </ActionForm>
 
-          {configured ? (
+          {defaultConfigured ? (
             <form method="get" action="/api/reveal/places.csv" className="mt-4 space-y-2">
               <label className="block text-sm font-medium">
                 Place categories
