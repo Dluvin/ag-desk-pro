@@ -411,8 +411,13 @@ function parseCmdVehicle(item: Record<string, unknown>): CmdVehicle | null {
   const vehicleNumber = pickString(row, ["VehicleNumber", "vehicleNumber"]);
   const registration = pickString(row, ["RegistrationNumber", "registrationNumber"]);
   const otherId = pickString(row, ["Number", "number", "VehicleId", "vehicleId"]);
-  const gpsIds = uniqueIds([vehicleNumber, registration]);
-  const number = vehicleNumber || otherId || registration || name;
+  // Vehicle Update GPS keys off Vehicle # when present. If Reveal left that blank, also try
+  // the display name and internal id — do not drop those trucks from GPS attempts.
+  const gpsIds = uniqueIds(
+    vehicleNumber ? [vehicleNumber, registration] : [name, otherId, registration],
+  );
+  // Prefer Vehicle # when set; otherwise prefer Reveal name over an opaque VehicleId.
+  const number = vehicleNumber || name || registration || otherId;
   if (!number) return null;
   return { number, name: name || number, gpsIds };
 }
@@ -786,12 +791,12 @@ async function fetchRevealLocationReportForCreds(
   const summary: string[] = [];
   if (withoutGpsId.length > 0) {
     summary.push(
-      `${withoutGpsId.length} truck${withoutGpsId.length === 1 ? "" : "s"} ${withoutGpsId.length === 1 ? "has" : "have"} no Vehicle # in Reveal, so Vehicle Update cannot locate them. Fill Vehicle Number, then Refresh from Verizon.`,
+      `${withoutGpsId.length} truck${withoutGpsId.length === 1 ? "" : "s"} ${withoutGpsId.length === 1 ? "has" : "have"} no Vehicle #, name, or id Reveal can use for GPS. Fill Vehicle Number in Reveal, then Refresh from Verizon.`,
     );
   }
   if (withGpsId.length > 0 && locations.length < withGpsId.length) {
     summary.push(
-      `GPS for ${locations.length} of ${withGpsId.length} trucks that have a Vehicle #.${
+      `GPS for ${locations.length} of ${withGpsId.length} trucks with a Reveal lookup id.${
         notFoundCount ? ` ${notFoundCount} still returned 404.` : ""
       }`,
     );

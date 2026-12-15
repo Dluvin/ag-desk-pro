@@ -186,7 +186,7 @@ export default async function VehiclesPage({
                   (missingVehicleNumber.has(vehicle.name.trim().toLowerCase()) ||
                     missingVehicleNumber.has(vehicle.number.trim().toLowerCase())) ? (
                   <p className="mt-1 text-xs text-stone-500">
-                    No Vehicle # in Reveal. Add one, then Refresh from Verizon.
+                    No GPS id from Reveal yet (no Vehicle # / usable name). Add a Vehicle Number in Reveal, then Refresh from Verizon.
                   </p>
                 ) : configured ? (
                   <p className="mt-1 text-xs text-stone-500">No current location from Verizon.</p>
