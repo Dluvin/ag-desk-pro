@@ -404,19 +404,57 @@ async function mapPool<T>(items: T[], limit: number, worker: (item: T) => Promis
   await Promise.all(Array.from({ length: size }, run));
 }
 
+/** Fleetmatics FleetItemId values look like `263890643_20261204T19:15:44` — not list titles. */
+function isOpaqueRevealLabel(value: string, fleetItemId = "") {
+  const text = value.trim();
+  if (!text) return true;
+  if (fleetItemId && locationKey(text) === locationKey(fleetItemId)) return true;
+  if (/^\d{6,}_\d{8}T\d{2}:\d{2}:\d{2}/.test(text)) return true;
+  return false;
+}
+
+function humanCmdVehicleName(row: Record<string, unknown>) {
+  const fleetItemId = pickString(row, ["FleetItemId", "fleetItemId"]);
+  const vehicleNumber = pickString(row, ["VehicleNumber", "vehicleNumber"]);
+  const vehicleId = pickString(row, ["VehicleId", "vehicleId"]);
+  const registration = pickString(row, ["RegistrationNumber", "registrationNumber"]);
+
+  for (const candidate of [
+    pickString(row, ["Name", "name", "VehicleName", "vehicleName", "DisplayName", "displayName"]),
+    pickString(row, ["Description", "description"]),
+  ]) {
+    if (candidate && !isOpaqueRevealLabel(candidate, fleetItemId)) return candidate;
+  }
+
+  // Prefer a Vehicle # that is not just the numeric VehicleId (e.g. "20-17", "JOSIAIS").
+  if (
+    vehicleNumber &&
+    !isOpaqueRevealLabel(vehicleNumber, fleetItemId) &&
+    locationKey(vehicleNumber) !== locationKey(vehicleId)
+  ) {
+    return vehicleNumber;
+  }
+
+  const makeModel = [
+    pickString(row, ["Year", "year"]),
+    pickString(row, ["Make", "make"]),
+    pickString(row, ["Model", "model"]),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  if (makeModel) return makeModel;
+
+  if (vehicleNumber && !isOpaqueRevealLabel(vehicleNumber, fleetItemId)) return vehicleNumber;
+  if (registration && !isOpaqueRevealLabel(registration, fleetItemId)) return registration;
+  if (vehicleId) return `Vehicle ${vehicleId}`;
+  return "";
+}
+
 function parseCmdVehicle(item: Record<string, unknown>): CmdVehicle | null {
   const row = flattenRevealItem(item);
-  // CMD vehicles use Name for the human label; VehicleNumber / VehicleId for GPS paths.
-  const name = pickString(row, [
-    "Name",
-    "name",
-    "VehicleName",
-    "vehicleName",
-    "DisplayName",
-    "displayName",
-    "Description",
-    "description",
-  ]);
+  // CMD Name is the human label when set; some fleets leave Name equal to FleetItemId.
+  const name = humanCmdVehicleName(row);
   const vehicleNumber = pickString(row, ["VehicleNumber", "vehicleNumber"]);
   const registration = pickString(row, ["RegistrationNumber", "registrationNumber"]);
   const vehicleId = pickString(row, ["VehicleId", "vehicleId"]);
