@@ -15,6 +15,7 @@ import { TicketStatusFields } from "@/components/TicketStatusFields";
 import { TicketPhotoFields } from "@/components/TicketPhotoFields";
 import { TicketPhotoGrid } from "@/components/TicketPhotoGrid";
 import { PartsPicker } from "@/components/PartsPicker";
+import { PartBarcodeScan } from "@/components/PartBarcodeScan";
 import { LaborPicker } from "@/components/LaborPicker";
 import { EquipmentPicker } from "@/components/EquipmentPicker";
 import { TicketLineItemRow } from "@/components/TicketLineItemRow";
@@ -341,6 +342,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
         </ul>
         {canDispatch ? (
           <div className="space-y-3 border-t border-stone-200 p-4">
+          <PartBarcodeScan ticketId={ticket.id} />
           <ActionForm action={addTicketPartAction} className="space-y-3">
             <input type="hidden" name="ticketId" value={ticket.id} />
             <PartsPicker />

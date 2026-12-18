@@ -51,6 +51,15 @@ export async function searchCatalogParts(options: {
   });
 }
 
+/** Exact CatalogPart.sku match (barcode / wedge). Empty sku → null. */
+export async function findCatalogPartByExactSku(organizationId: string, sku: string) {
+  const trimmed = sku.trim();
+  if (!trimmed) return null;
+  return prisma.catalogPart.findFirst({
+    where: { organizationId, active: true, sku: trimmed },
+  });
+}
+
 export async function countCatalogParts(options: {
   organizationId: string;
   query: string;
